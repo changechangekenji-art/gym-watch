@@ -14,6 +14,7 @@ import os
 import re
 import sys
 import urllib.request
+from urllib.parse import urljoin
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -32,6 +33,8 @@ CHAINS = [
         "url_regex": r"^https://www\.anytimefitness\.co\.jp/([a-z0-9_-]+)/$",
         "exclude": {"list", "business", "site", "privacy", "company", "mail_setting",
                     "news", "contact", "faq", "guide"},
+        # sitemapに店舗以外のページが大量に混ざるため、新規URLだけタイトルで店舗か判定する
+        "title_regex": r"店｜24時間営業のフィットネス",
     },
     {
         "name": "chocoZAP", "mode": "notice",
@@ -77,11 +80,10 @@ CHAINS = [
         "exclude": set(),
     },
     {
-        "name": "FiT24", "mode": "sitemap",
-        "sitemaps": ["https://www.fit24.jp/sitemap.xml"],
-        "fallback_pages": ["https://www.fit24.jp/shop/"],
+        "name": "FiT24", "mode": "links",
+        "pages": [f"https://www.fit24.jp/shop/{i:02d}/fit24/index.html" for i in range(1, 48)],
         "url_regex": r"https://www\.fit24\.jp/shop/([a-z0-9_-]+)\.html",
-        "exclude": {"area", "stations", "index"},
+        "exclude": {"index"},
     },
 ]
 
@@ -118,10 +120,19 @@ def match_store(urls, chain):
 
 
 def page_links(page_urls):
-    links = []
+    """一覧ページ群からリンクを集める。一部のページが失敗しても続行し、全滅のときだけ例外。"""
+    links, ok, last = [], 0, None
     for p in page_urls:
-        links += re.findall(r'href=["\']([^"\']+)["\']', fetch(p))
-        links += re.findall(r"https?://[^\s\"'<>]+", fetch(p))
+        try:
+            html = fetch(p)
+        except Exception as e:
+            last = e
+            continue
+        ok += 1
+        links += [urljoin(p, h) for h in re.findall(r'href=["\']([^"\']+)["\']', html)]
+        links += re.findall(r"https?://[^\s\"'<>]+", html)
+    if not ok and last:
+        raise last
     return links
 
 
@@ -165,6 +176,10 @@ def send_line(text):
 
 
 def main():
+    if "--test-line" in sys.argv:
+        ok = send_line("gym-watch テスト通知です。このメッセージが届けばLINE設定は完了です。")
+        print("送信OK" if ok else "送信できませんでした")
+        return 0 if ok else 1
     state = json.loads(STATE_FILE.read_text()) if STATE_FILE.exists() else {}
     report, errors, counts = [], [], []
     for chain in CHAINS:
@@ -193,6 +208,15 @@ def main():
                     continue
                 if any(k in t for k in chain["title_keywords"]):
                     found.append((t, u))
+            elif chain.get("title_regex"):
+                try:
+                    t = page_title(u)
+                except Exception as e:
+                    errors.append(f"{name}: {u} のタイトル取得失敗 ({e})")
+                    failed.add(u)
+                    continue
+                if re.search(chain["title_regex"], t):
+                    found.append((t.split("｜")[0], u))
             else:
                 found.append((u.rstrip("/").rsplit("/", 1)[-1], u))
         state[name] = sorted((set(state[name]) | set(new)) - failed)

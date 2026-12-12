@@ -177,60 +177,10 @@ def extract_store_page_info(store):
     return {"name": name, "maps_url": maps_url, "error": None}
 
 
-UI_NOISE_SUBSTRINGS = [
-    "クチコミを書く", "道順", "ウェブサイト", "保存", "共有", "電話をかける",
-    "概要", "クチコミ", "写真を追加", "写真", "地図を表示", "質問と回答",
-    "営業中", "定休日", "営業時間", "と評価しました", "枚の写真", "件の評価",
-    "並べ替え", "すべて表示", "関連する検索", "広告", "近くを検索", "ルート",
-    "電話番号", "レビューを書く", "ホームページ", "メニュー", "予約する",
-]
-
-# Googleマップ上部のタブ名など、完全一致で弾くべきUIラベル
-UI_NOISE_EXACT = {
-    "アクティビティ", "最新情報", "投稿", "情報", "レビュー", "コミュニティ",
-    "商品", "サービス", "店舗", "予約", "注文する", "この施設について",
-}
-
-
-def _looks_like_review_quote(line: str) -> bool:
-    line = line.strip()
-    if line in UI_NOISE_EXACT:
-        return False
-    # 実際のクチコミ文として自然な長さ(短すぎるのはタブ名などのUI要素の疑いが強い)
-    if not (10 <= len(line) <= 60):
-        return False
-    if not re.search(r"[ぁ-んァ-ヶ一-龠]", line):
-        return False
-    if re.fullmatch(r"[\d,.\s★\-()（）件]+", line):
-        return False
-    for noise in UI_NOISE_SUBSTRINGS:
-        if noise in line:
-            return False
-    return True
-
-
-def extract_review_quote(text: str):
-    """描画済みページのテキストから、短い（概ね15語相当=40字以内）
-    クチコミの一文を1つだけ、改変せずそのまま抜き出す。見つからなければNone。
-    """
-    for raw_line in text.splitlines():
-        line = raw_line.strip()
-        if not _looks_like_review_quote(line):
-            continue
-        if len(line) <= 40:
-            return line
-        # 40字を超える場合は、文の区切り(。！？)が40字以内にあればそこで止める
-        # (改変ではなく、先頭の一文だけを切り出す)
-        cut = re.search(r"^(.{6,40}?[。！？])", line)
-        if cut:
-            return cut.group(1)
-    return None
-
-
 def scrape_place_info(browser, maps_url: str, retries: int = 1):
     """既に起動済みのbrowser(1つを使い回す)で新しいpageを開き、Googleマップの
-    ページから 評価(★)・クチコミ件数・短い引用レビューを抜き出す。
-    戻り値: dict(rating, review_count, quote, error)
+    ページから 評価(★)とクチコミ件数を抜き出す。
+    戻り値: dict(rating, review_count, error)
 
     注意: Googleマップはページ表示後も裏で通信し続けるため
     "networkidle"(通信が止まるまで待つ)は待ち続けて頻繁にタイムアウトする。
@@ -249,19 +199,13 @@ def scrape_place_info(browser, maps_url: str, retries: int = 1):
             if m:
                 rating = m.group(1)
                 count = m.group(2).replace(",", "")
-                quote = extract_review_quote(text)
-                return {
-                    "rating": rating,
-                    "review_count": count,
-                    "quote": quote,
-                    "error": None,
-                }
+                return {"rating": rating, "review_count": count, "error": None}
             last_err = "パターンに一致するテキストが見つからず"
         except Exception as e:
             last_err = str(e)
         finally:
             page.close()
-    return {"rating": None, "review_count": None, "quote": None, "error": last_err}
+    return {"rating": None, "review_count": None, "error": last_err}
 
 
 def load_state():
@@ -320,7 +264,6 @@ def main():
             result = scrape_place_info(browser, maps_url)
             rating = result["rating"]
             count = result["review_count"]
-            quote = result["quote"]
             if rating is None:
                 error_lines.append(f"- {name}: 評価/クチコミ件数を情報取得できず（{result['error']}）")
 
@@ -330,7 +273,6 @@ def main():
                 "maps_url": maps_url,
                 "rating": rating,
                 "review_count": count,
-                "quote": quote,
             }
             new_state[key] = entry
 
@@ -339,9 +281,8 @@ def main():
                 # 新規店舗: 指定フォーマットで1行にまとめる
                 rating_disp = f"★{rating}" if rating else "★情報取得できず"
                 count_disp = f"クチコミ{count}件" if count else "クチコミ件数情報取得できず"
-                quote_disp = f"「{quote}」" if quote else "(適切な引用なし)"
                 new_store_lines.append(
-                    f"- [{name}]({maps_url}):{rating_disp}({count_disp}){quote_disp}"
+                    f"- [{name}]({maps_url}):{rating_disp}({count_disp})"
                 )
             else:
                 old_rating = old_entry.get("rating")
@@ -354,9 +295,6 @@ def main():
                     changed_lines.append(
                         f"- {name}: クチコミ件数 {old_count}件 → {count}件（{maps_url}）"
                     )
-                old_quote = old_entry.get("quote")
-                if quote and quote != old_quote:
-                    changed_lines.append(f"- {name}: 新しい引用「{quote}」（{maps_url}）")
         browser.close()
 
     save_state(new_state)

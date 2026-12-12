@@ -7,6 +7,7 @@
 mode:
   sitemap : sitemap(index可)からURLを集め、url_regexに合うものを店舗とみなす
   links   : 一覧ページのリンクからurl_regexに合うものを店舗とみなす
+  rss     : RSS/RDFの記事タイトルがキーワードに合うものを新着として拾う
   top_news: トップ/お知らせページ内のリンクのうち、文言にキーワードを含むものを新着として拾う
   notice  : お知らせURLのうち、タイトルにキーワードを含むものだけ拾う
 """
@@ -69,15 +70,15 @@ CHAINS = [
         "exclude": {"area"},
     },
     {
-        "name": "FIT-EASY(トップ/お知らせ)", "mode": "top_news",
-        "pages": ["https://fiteasy.jp/", "https://fiteasy.jp/news"],
-        "keywords": r"オープン|OPEN|新店",
+        # fiteasy.jp / shops.fiteasy.jp はGitHub Actionsからのアクセスを403で拒否するため、PR TIMESで代替
+        "name": "FIT-EASY(PR TIMES)", "mode": "rss",
+        "feeds": ["https://prtimes.jp/companyrdf.php?company_id=99487"],
+        "keywords": r"オープン|OPEN",
     },
     {
-        "name": "FIT-EASY(新店リスト)", "mode": "links",
-        "pages": ["https://shops.fiteasy.jp/new-shops-list-iframe"],
-        "url_regex": r"https://shops\.fiteasy\.jp/(shop\d+)/?",
-        "exclude": set(),
+        "name": "FiT24(PR TIMES)", "mode": "rss",
+        "feeds": ["https://prtimes.jp/companyrdf.php?company_id=75275"],
+        "keywords": r"(?=.*(FiT24|FIT24))(?=.*オープン)",
     },
     {
         "name": "URBAN FIT24", "mode": "links",
@@ -166,7 +167,31 @@ def anchors(page_urls):
     return out
 
 
+def rss_items(feed_urls):
+    """RSS/RDFから (link, title) を返す。全フィード失敗のときだけ例外。"""
+    out, ok, last = [], 0, None
+    for f in feed_urls:
+        try:
+            root = ET.fromstring(fetch(f).encode("utf-8"))
+        except Exception as e:
+            last = e
+            continue
+        ok += 1
+        for it in root.iter():
+            if it.tag.split("}")[-1] != "item":
+                continue
+            kv = {c.tag.split("}")[-1]: (c.text or "").strip() for c in it}
+            if kv.get("link") and kv.get("title"):
+                out.append((kv["link"], re.sub(r"\s+", " ", kv["title"])[:120]))
+    if not ok and last:
+        raise last
+    return out
+
+
 def collect(chain):
+    if chain["mode"] == "rss":
+        rx = re.compile(chain["keywords"], re.S)
+        return {f"{u}\t{t}" for u, t in rss_items(chain["feeds"]) if rx.search(t)}
     if chain["mode"] == "top_news":
         rx = re.compile(chain["keywords"])
         return {f"{u}\t{t}" for u, t in anchors(chain["pages"]) if rx.search(t)}
@@ -222,7 +247,7 @@ def main():
         except Exception as e:  # 1チェーンの失敗で他を止めない
             errors.append(f"{name}: 取得失敗 ({e})")
             continue
-        if not current and chain["mode"] != "top_news":
+        if not current and chain["mode"] not in ("top_news", "rss"):
             errors.append(f"{name}: 店舗URLが0件。URLパターンの見直しが必要です")
             continue
         if name not in state:
@@ -241,7 +266,7 @@ def main():
                     continue
                 if any(k in t for k in chain["title_keywords"]):
                     found.append((t, u))
-            elif chain["mode"] == "top_news":
+            elif chain["mode"] in ("top_news", "rss"):
                 url, text = u.split("\t", 1)
                 found.append((text, url))
             elif chain.get("title_regex"):

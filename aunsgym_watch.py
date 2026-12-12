@@ -203,39 +203,41 @@ def extract_review_quote(text: str):
     return None
 
 
-def scrape_place_info(playwright, maps_url: str, retries: int = 2):
-    """Playwrightでheadless Chromiumを起動し、Googleマップのページから
-    評価(★)・クチコミ件数・短い引用レビューを抜き出す。
+def scrape_place_info(browser, maps_url: str, retries: int = 1):
+    """既に起動済みのbrowser(1つを使い回す)で新しいpageを開き、Googleマップの
+    ページから 評価(★)・クチコミ件数・短い引用レビューを抜き出す。
     戻り値: dict(rating, review_count, quote, error)
+
+    注意: Googleマップはページ表示後も裏で通信し続けるため
+    "networkidle"(通信が止まるまで待つ)は待ち続けて頻繁にタイムアウトする。
+    そのため "domcontentloaded"(HTML構造ができた時点)まで待ってから、
+    固定の待ち時間だけ追加する方式にしている。
     """
-    browser = playwright.chromium.launch(headless=True)
-    try:
+    last_err = None
+    for attempt in range(retries + 1):
         page = browser.new_page(user_agent=USER_AGENT, locale="ja-JP")
-        page.set_default_timeout(20000)
-        last_err = None
-        for attempt in range(retries + 1):
-            try:
-                page.goto(maps_url, wait_until="networkidle", timeout=20000)
-                page.wait_for_timeout(1500)
-                text = page.inner_text("body")
-                m = RATING_COUNT_RE.search(text) or RATING_COUNT_RE_ALT.search(text)
-                if m:
-                    rating = m.group(1)
-                    count = m.group(2).replace(",", "")
-                    quote = extract_review_quote(text)
-                    return {
-                        "rating": rating,
-                        "review_count": count,
-                        "quote": quote,
-                        "error": None,
-                    }
-                last_err = "パターンに一致するテキストが見つからず"
-            except Exception as e:
-                last_err = str(e)
-            time.sleep(2)
-        return {"rating": None, "review_count": None, "quote": None, "error": last_err}
-    finally:
-        browser.close()
+        page.set_default_timeout(12000)
+        try:
+            page.goto(maps_url, wait_until="domcontentloaded", timeout=12000)
+            page.wait_for_timeout(2500)
+            text = page.inner_text("body")
+            m = RATING_COUNT_RE.search(text) or RATING_COUNT_RE_ALT.search(text)
+            if m:
+                rating = m.group(1)
+                count = m.group(2).replace(",", "")
+                quote = extract_review_quote(text)
+                return {
+                    "rating": rating,
+                    "review_count": count,
+                    "quote": quote,
+                    "error": None,
+                }
+            last_err = "パターンに一致するテキストが見つからず"
+        except Exception as e:
+            last_err = str(e)
+        finally:
+            page.close()
+    return {"rating": None, "review_count": None, "quote": None, "error": last_err}
 
 
 def load_state():
@@ -276,6 +278,7 @@ def main():
     error_lines = []
 
     with sync_playwright() as pw:
+        browser = pw.chromium.launch(headless=True)
         for store in stores:
             info = extract_store_page_info(store)
             key = store["key"]
@@ -290,7 +293,7 @@ def main():
             name = info["name"]
             maps_url = info["maps_url"]
 
-            result = scrape_place_info(pw, maps_url)
+            result = scrape_place_info(browser, maps_url)
             rating = result["rating"]
             count = result["review_count"]
             quote = result["quote"]
@@ -330,6 +333,7 @@ def main():
                 old_quote = old_entry.get("quote")
                 if quote and quote != old_quote:
                     changed_lines.append(f"- {name}: 新しい引用「{quote}」（{maps_url}）")
+        browser.close()
 
     save_state(new_state)
 

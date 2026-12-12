@@ -1,0 +1,202 @@
+{
+ "aichi/kanayama": {
+  "maps_url": "https://www.google.com/maps/search/?api=1&query=AUN%27S%20GYM%20%E5%90%8D%E5%8F%A4%E5%B1%8B%E9%87%91%E5%B1%B1%E5%BA%97",
+  "name": "名古屋金山店",
+  "quote": "アクティビティ",
+  "rating": "4.7",
+  "region": "中部",
+  "review_count": "104"
+ },
+ "aichi/sako": {
+  "maps_url": "https://maps.app.goo.gl/26CU2s3tfkuPkaNP7",
+  "name": "名古屋栄生店",
+  "quote": "アクティビティ",
+  "rating": "5.0",
+  "region": "中部",
+  "review_count": "41"
+ },
+ "aichi/shichibancho": {
+  "maps_url": "https://maps.app.goo.gl/QpJvq4XpsGpimGp58",
+  "name": "名古屋七番町店",
+  "quote": "アクティビティ",
+  "rating": "4.9",
+  "region": "中部",
+  "review_count": "59"
+ },
+ "aichi/toyohashi": {
+  "maps_url": "https://maps.app.goo.gl/36yJzjR1rVnP2LhW9",
+  "name": "愛知豊橋店",
+  "quote": "アクティビティ",
+  "rating": "4.9",
+  "region": "中部",
+  "review_count": "33"
+ },
+ "fukuoka/shingu-plaza": {
+  "maps_url": "https://maps.app.goo.gl/SxvCrneqEEJghqYs9",
+  "name": "福岡新宮プラザ店",
+  "quote": "アクティビティ",
+  "rating": "4.7",
+  "region": "九州",
+  "review_count": "16"
+ },
+ "fukuoka/tenjin": {
+  "maps_url": "https://www.google.com/maps/search/?api=1&query=AUN%27S%20GYM%20%E7%A6%8F%E5%B2%A1%E5%A4%A9%E7%A5%9E%E5%BA%97",
+  "name": "福岡天神店",
+  "quote": "アクティビティ",
+  "rating": "4.2",
+  "region": "九州",
+  "review_count": "145"
+ },
+ "hyogo/hanshin-amagasaki": {
+  "maps_url": "https://maps.app.goo.gl/mLFGhn57RsAYot7MA",
+  "name": "兵庫阪神尼崎店",
+  "quote": "アクティビティ",
+  "rating": "4.6",
+  "region": "関西",
+  "review_count": "45"
+ },
+ "kanagawa/kanazawa-hakkei": {
+  "maps_url": "https://www.google.com/maps/search/?api=1&query=%E7%A5%9E%E5%A5%88%E5%B7%9D%E7%9C%8C%E6%A8%AA%E6%B5%9C%E5%B8%82%E9%87%91%E6%B2%A2%E5%8C%BA%E5%85%AD%E6%B5%A61-12-21",
+  "name": "金沢八景店",
+  "quote": "アクティビティ",
+  "rating": "4.2",
+  "region": "関東",
+  "review_count": "13"
+ },
+ "kanagawa/minamirinkan": {
+  "maps_url": "https://maps.app.goo.gl/umAWxCVDxE4t3gzA6",
+  "name": "神奈川南林間店",
+  "quote": "アクティビティ",
+  "rating": "4.9",
+  "region": "関東",
+  "review_count": "27"
+ },
+ "kanagawa/sagamihara": {
+  "maps_url": "https://maps.app.goo.gl/pSYCHCJxcbXnasj3A",
+  "name": "神奈川相模原店",
+  "quote": "アクティビティ",
+  "rating": "4.6",
+  "region": "関東",
+  "review_count": "16"
+ },
+ "kyoto/takeda": {
+  "maps_url": "https://www.google.com/maps/search/?api=1&query=%E4%BA%AC%E9%83%BD%E5%BA%9C%E4%BA%AC%E9%83%BD%E5%B8%82%E4%BC%8F%E8%A6%8B%E5%8C%BA%E6%B7%B1%E8%8D%89%E8%A5%BF%E6%B5%A6%E7%94%BA2-82",
+  "name": "京都竹田店",
+  "quote": null,
+  "rating": null,
+  "region": "関西",
+  "review_count": null
+ },
+ "nagano/iida": {
+  "maps_url": "https://maps.app.goo.gl/GnAwhU1jHNBVTGNeA",
+  "name": "長野飯田店",
+  "quote": "アクティビティ",
+  "rating": "4.4",
+  "region": "中部",
+  "review_count": "33"
+ },
+ "nagasaki/iwamatsu": {
+  "maps_url": "https://maps.app.goo.gl/pM7ugGjJtewySHjd7",
+  "name": "長崎岩松店",
+  "quote": "アクティビティ",
+  "rating": "4.2",
+  "region": "九州",
+  "review_count": "17"
+ },
+ "niigata/sekido": {
+  "maps_url": "https://maps.app.goo.gl/xDFWtw2WGRz8JGL96",
+  "name": "新潟赤道店",
+  "quote": "アクティビティ",
+  "rating": "4.8",
+  "region": "中部",
+  "review_count": "56"
+ },
+ "okinawa/toyosaki": {
+  "maps_url": "https://maps.app.goo.gl/sC72XeZewE1bYGJLA",
+  "name": "沖縄豊崎店",
+  "quote": "アクティビティ",
+  "rating": "4.2",
+  "region": "沖縄",
+  "review_count": "10"
+ },
+ "osaka/habikino": {
+  "maps_url": "https://www.google.com/maps/search/?api=1&query=AUN%27S%20GYM%20%E5%A4%A7%E9%98%AA%E3%81%AF%E3%81%B3%E3%81%8D%E3%81%AE%E5%BA%97",
+  "name": "大阪はびきの店",
+  "quote": "アクティビティ",
+  "rating": "4.1",
+  "region": "関西",
+  "review_count": "31"
+ },
+ "osaka/kitanoda": {
+  "maps_url": "https://maps.app.goo.gl/ovTD5ZXGz4i2UwZH6",
+  "name": "大阪北野田店",
+  "quote": "アクティビティ",
+  "rating": "4.8",
+  "region": "関西",
+  "review_count": "18"
+ },
+ "osaka/toyonaka-sone": {
+  "maps_url": "https://www.google.com/maps/search/?api=1&query=大阪府豊中市曽根東町5丁目6-5",
+  "name": "豊中曽根店",
+  "quote": "アクティビティ",
+  "rating": "4.8",
+  "region": "関西",
+  "review_count": "17"
+ },
+ "osaka/umeda": {
+  "maps_url": "https://maps.app.goo.gl/a1hwZji5BoLjc4Uj8",
+  "name": "大阪梅田店",
+  "quote": "アクティビティ",
+  "rating": "4.2",
+  "region": "関西",
+  "review_count": "149"
+ },
+ "saitama/sayama": {
+  "maps_url": "https://www.google.com/maps/search/?api=1&query=AUN%27S%20GYM%20%E5%9F%BC%E7%8E%89%E7%8B%AD%E5%B1%B1%E5%BA%97",
+  "name": "埼玉狭山店",
+  "quote": "アクティビティ",
+  "rating": "4.4",
+  "region": "関東",
+  "review_count": "7"
+ },
+ "tokyo/fuchu": {
+  "maps_url": "https://www.google.com/maps/search/?api=1&query=AUN%27S%20GYM%20%E6%9D%B1%E4%BA%AC%E5%BA%9C%E4%B8%AD%E5%BA%97",
+  "name": "東京府中店",
+  "quote": "アクティビティ",
+  "rating": "4.3",
+  "region": "関東",
+  "review_count": "28"
+ },
+ "tokyo/ginza": {
+  "maps_url": "https://www.google.com/maps/search/?api=1&query=AUN%27S%20GYM%20%E6%9D%B1%E4%BA%AC%E9%8A%80%E5%BA%A7%E5%BA%97",
+  "name": "東京銀座店",
+  "quote": "アクティビティ",
+  "rating": "3.7",
+  "region": "関東",
+  "review_count": "122"
+ },
+ "wakayama/arida-minoshima": {
+  "maps_url": "https://maps.app.goo.gl/h3t6J1sn5QA111tJ8",
+  "name": "有田箕島店",
+  "quote": "アクティビティ",
+  "rating": "5.0",
+  "region": "関西",
+  "review_count": "31"
+ },
+ "wp2025/wp-content": {
+  "maps_url": "https://www.google.com/maps/search/?api=1&query=AUN%27S%20GYM%20wp2025/wp-content",
+  "name": "wp2025/wp-content",
+  "quote": "アプリをダウンロード",
+  "rating": "3.7",
+  "region": "地域不明",
+  "review_count": "122"
+ },
+ "yamagata/mikawa": {
+  "maps_url": "https://maps.app.goo.gl/9HUPjXExKfC3J8fp8",
+  "name": "山形三川店",
+  "quote": "アクティビティ",
+  "rating": "4.6",
+  "region": "東北",
+  "review_count": "11"
+ }
+}

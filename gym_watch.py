@@ -7,6 +7,7 @@
 mode:
   sitemap : sitemap(index可)からURLを集め、url_regexに合うものを店舗とみなす
   links   : 一覧ページのリンクからurl_regexに合うものを店舗とみなす
+  top_news: トップ/お知らせページ内のリンクのうち、文言にキーワードを含むものを新着として拾う
   notice  : お知らせURLのうち、タイトルにキーワードを含むものだけ拾う
 """
 import json
@@ -68,9 +69,14 @@ CHAINS = [
         "exclude": {"area"},
     },
     {
-        "name": "FIT-EASY", "mode": "sitemap",
-        "sitemaps": ["https://shops.fiteasy.jp/sitemap.xml"],
-        "url_regex": r"^https://shops\.fiteasy\.jp/(shop\d+)/?$",
+        "name": "FIT-EASY(トップ/お知らせ)", "mode": "top_news",
+        "pages": ["https://fiteasy.jp/", "https://fiteasy.jp/news"],
+        "keywords": r"オープン|OPEN|新店",
+    },
+    {
+        "name": "FIT-EASY(新店リスト)", "mode": "links",
+        "pages": ["https://shops.fiteasy.jp/new-shops-list-iframe"],
+        "url_regex": r"https://shops\.fiteasy\.jp/(shop\d+)/?",
         "exclude": set(),
     },
     {
@@ -78,6 +84,11 @@ CHAINS = [
         "pages": ["https://urbanfit.jp/gym_info/"],
         "url_regex": r"https://urbanfit\.jp/store/([a-z0-9_-]+)/",
         "exclude": set(),
+    },
+    {
+        "name": "FiT24(トップ新店情報)", "mode": "top_news",
+        "pages": ["https://www.fit24.jp/", "https://www.fit24.jp/top.html"],
+        "keywords": r"オープン|OPEN|新店",
     },
     {
         "name": "FiT24", "mode": "links",
@@ -136,7 +147,29 @@ def page_links(page_urls):
     return links
 
 
+def anchors(page_urls):
+    """(絶対URL, 表示テキスト) の一覧。一部ページが失敗しても続行し、全滅のときだけ例外。"""
+    out, ok, last = [], 0, None
+    for p in page_urls:
+        try:
+            html = fetch(p)
+        except Exception as e:
+            last = e
+            continue
+        ok += 1
+        for href, inner in re.findall(r'<a\b[^>]*?href=["\']([^"\']+)["\'][^>]*>(.*?)</a>', html, re.S | re.I):
+            text = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", inner)).strip()[:100]
+            if text:
+                out.append((urljoin(p, href).split("#")[0], text))
+    if not ok and last:
+        raise last
+    return out
+
+
 def collect(chain):
+    if chain["mode"] == "top_news":
+        rx = re.compile(chain["keywords"])
+        return {f"{u}\t{t}" for u, t in anchors(chain["pages"]) if rx.search(t)}
     if chain["mode"] == "links":
         return match_store(page_links(chain["pages"]), chain)
     urls, err = [], None
@@ -189,7 +222,7 @@ def main():
         except Exception as e:  # 1チェーンの失敗で他を止めない
             errors.append(f"{name}: 取得失敗 ({e})")
             continue
-        if not current:
+        if not current and chain["mode"] != "top_news":
             errors.append(f"{name}: 店舗URLが0件。URLパターンの見直しが必要です")
             continue
         if name not in state:
@@ -208,6 +241,9 @@ def main():
                     continue
                 if any(k in t for k in chain["title_keywords"]):
                     found.append((t, u))
+            elif chain["mode"] == "top_news":
+                url, text = u.split("\t", 1)
+                found.append((text, url))
             elif chain.get("title_regex"):
                 try:
                     t = page_title(u)

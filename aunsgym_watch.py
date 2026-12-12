@@ -57,6 +57,19 @@ REGION_NAMES = ["東北", "関東", "中部", "関西", "中国", "四国", "九
 STORE_HREF_RE = re.compile(
     r'https://kongou\.auns-gym\.com/([a-z0-9\-]+)/([a-z0-9\-]+)/?'
 )
+
+# 店舗一覧ページには wp-content など店舗ではないリンクも含まれうるため、
+# 実在する都道府県スラッグに一致するものだけを店舗とみなす。
+# (北海道・中国・四国は現状 Coming Soon のため出店ゼロでも問題ない)
+KNOWN_PREFECTURE_SLUGS = {
+    "hokkaido", "aomori", "iwate", "miyagi", "akita", "yamagata", "fukushima",
+    "ibaraki", "tochigi", "gunma", "saitama", "chiba", "tokyo", "kanagawa",
+    "niigata", "toyama", "ishikawa", "fukui", "yamanashi", "nagano", "gifu",
+    "shizuoka", "aichi", "mie", "shiga", "kyoto", "osaka", "hyogo", "nara",
+    "wakayama", "tottori", "shimane", "okayama", "hiroshima", "yamaguchi",
+    "tokushima", "kagawa", "ehime", "kochi", "fukuoka", "saga", "nagasaki",
+    "kumamoto", "oita", "miyazaki", "kagoshima", "okinawa",
+}
 MAPS_HREF_RE = re.compile(
     r'href="(https://(?:maps\.app\.goo\.gl|goo\.gl/maps|'
     r'(?:www\.)?google\.com/maps|maps\.google\.com)[^"]+)"'
@@ -118,6 +131,8 @@ def collect_stores():
     stores = []
     for m in STORE_HREF_RE.finditer(html):
         pref, slug = m.group(1), m.group(2)
+        if pref not in KNOWN_PREFECTURE_SLUGS:
+            continue
         key = f"{pref}/{slug}"
         if key in seen_keys:
             continue
@@ -170,10 +185,19 @@ UI_NOISE_SUBSTRINGS = [
     "電話番号", "レビューを書く", "ホームページ", "メニュー", "予約する",
 ]
 
+# Googleマップ上部のタブ名など、完全一致で弾くべきUIラベル
+UI_NOISE_EXACT = {
+    "アクティビティ", "最新情報", "投稿", "情報", "レビュー", "コミュニティ",
+    "商品", "サービス", "店舗", "予約", "注文する", "この施設について",
+}
+
 
 def _looks_like_review_quote(line: str) -> bool:
     line = line.strip()
-    if not (6 <= len(line) <= 60):
+    if line in UI_NOISE_EXACT:
+        return False
+    # 実際のクチコミ文として自然な長さ(短すぎるのはタブ名などのUI要素の疑いが強い)
+    if not (10 <= len(line) <= 60):
         return False
     if not re.search(r"[ぁ-んァ-ヶ一-龠]", line):
         return False

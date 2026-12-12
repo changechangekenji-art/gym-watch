@@ -1,0 +1,106 @@
+{
+ "source": "https://shops.fiteasy.jp/new-shops-list-iframe",
+ "note": "Claudeの定期タスクが更新する。GitHub Actionsは使わない(403のため)",
+ "shops": {
+  "shop344": {
+   "name": "高崎問屋町店",
+   "pref": "群馬県",
+   "open": "11/24 OPEN"
+  },
+  "shop338": {
+   "name": "有賀園千葉店",
+   "pref": "千葉県",
+   "open": "12/1 OPEN"
+  },
+  "shop342": {
+   "name": "掛川店",
+   "pref": "静岡県",
+   "open": "12/1 OPEN"
+  },
+  "shop348": {
+   "name": "伏見御園店",
+   "pref": "愛知県",
+   "open": "12/1 OPEN"
+  },
+  "shop349": {
+   "name": "敦賀店",
+   "pref": "福井県",
+   "open": "12/1 OPEN"
+  },
+  "shop346": {
+   "name": "トナリエ久里浜店",
+   "pref": "神奈川県",
+   "open": "12/8 OPEN"
+  },
+  "shop343": {
+   "name": "ファボーレ富山店",
+   "pref": "富山県",
+   "open": "12/15 OPEN"
+  },
+  "shop351": {
+   "name": "岡崎南店",
+   "pref": "愛知県",
+   "open": "12/15 OPEN"
+  },
+  "shop355": {
+   "name": "市ヶ谷店",
+   "pref": "東京都",
+   "open": "1/12 OPEN"
+  },
+  "shop352": {
+   "name": "松山東長戸店",
+   "pref": "愛媛県",
+   "open": "1/13 OPEN"
+  },
+  "shop353": {
+   "name": "北谷店",
+   "pref": "沖縄県",
+   "open": "1/13 OPEN"
+  },
+  "shop360": {
+   "name": "西尾丁田店",
+   "pref": "愛知県",
+   "open": "1/13 OPEN"
+  },
+  "shop345": {
+   "name": "金沢入江店",
+   "pref": "石川県",
+   "open": "2/9 OPEN"
+  },
+  "shop354": {
+   "name": "久喜菖蒲店",
+   "pref": "埼玉県",
+   "open": "2/9 OPEN"
+  },
+  "shop347": {
+   "name": "明石二見店",
+   "pref": "兵庫県",
+   "open": "2/17 OPEN"
+  },
+  "shop359": {
+   "name": "岩出店",
+   "pref": "和歌山県",
+   "open": "3/11 OPEN"
+  },
+  "shop357": {
+   "name": "呉店",
+   "pref": "広島県",
+   "open": "3/23 OPEN"
+  },
+  "shop358": {
+   "name": "徳山店",
+   "pref": "山口県",
+   "open": "4/6 OPEN"
+  },
+  "shop311": {
+   "name": "堺美原店",
+   "pref": "大阪府",
+   "open": "今冬 OPEN"
+  },
+  "shop321": {
+   "name": "野々市店",
+   "pref": "石川県",
+   "open": "今冬 OPEN"
+  }
+ }
+}

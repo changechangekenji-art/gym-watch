@@ -1,6 +1,6 @@
 {
  "source": "https://shops.fiteasy.jp/new-shops-list-iframe",
- "note": "Claudeの定期タスクが更新する。GitHub Actionsは使わない(403のため)",
+ "note": "Claudeの定期タスクが更新する。GitHub Actionsは取得に使わない(403のため)。更新をpushするとnotify-fiteasy.ymlがLINEに通知する",
  "shops": {
   "shop344": {
    "name": "高崎問屋町店",

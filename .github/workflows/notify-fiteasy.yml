@@ -1,0 +1,27 @@
+name: notify-fiteasy
+
+# Claudeの定期タスクが state/claude_fiteasy.json をpushしたら、差分をLINEに通知する
+on:
+  push:
+    paths:
+      - "state/claude_fiteasy.json"
+
+permissions:
+  contents: read
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Send diff to LINE
+        env:
+          LINE_CHANNEL_ACCESS_TOKEN: ${{ secrets.LINE_CHANNEL_ACCESS_TOKEN }}
+          LINE_USER_ID: ${{ secrets.LINE_USER_ID }}
+        run: python notify_fiteasy.py "${{ github.event.before }}" "${{ github.sha }}"

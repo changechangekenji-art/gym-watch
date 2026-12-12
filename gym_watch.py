@@ -1,8 +1,13 @@
 #!/usr/bin/env python3
-"""ジムチェーンの新規出店を公式サイトのsitemapの差分で検出する。
+"""24時間ジムの新規出店を公式サイトの差分で検出し、LINEに通知する。
 
-標準ライブラリのみ。初回実行(状態なし)は基準線の保存だけで、通知しない。
-チェーンを足すには CHAINS に1件追加する。
+標準ライブラリのみ。チェーンごとの初回実行は基準線の保存だけで通知しない。
+チェーン追加は CHAINS に1件足す。
+
+mode:
+  sitemap : sitemap(index可)からURLを集め、url_regexに合うものを店舗とみなす
+  links   : 一覧ページのリンクからurl_regexに合うものを店舗とみなす
+  notice  : お知らせURLのうち、タイトルにキーワードを含むものだけ拾う
 """
 import json
 import os
@@ -13,30 +18,70 @@ import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-STATE_FILE = Path(__file__).parent / "state" / "seen.json"
-UA = "gym-watch/1.0 (+https://github.com/changechangekenji-art/gym-watch)"
+ROOT = Path(__file__).parent
+STATE_FILE = ROOT / "state" / "seen.json"
+UA = "Mozilla/5.0 (compatible; gym-watch/1.0; +https://github.com/changechangekenji-art/gym-watch)"
 JST = timezone(timedelta(hours=9))
+MAX_LISTED = 30  # これを超える新規は構造変更の疑いとして件数だけ通知
 
-# mode "store_slug": 店舗ページがsitemapに載るチェーン。除外パス以外の1階層URLを店舗とみなす。
-# mode "notice"   : お知らせページから「オープン」を含むタイトルだけ拾うチェーン。
 CHAINS = [
     {
-        "name": "エニタイムフィットネス",
-        "mode": "store_slug",
-        "sitemap_index": "https://www.anytimefitness.co.jp/sitemap.xml",
+        "name": "エニタイムフィットネス", "mode": "sitemap",
+        "sitemaps": ["https://www.anytimefitness.co.jp/sitemap.xml"],
         "child_match": r"page-sitemap\d*\.xml$",
         "url_regex": r"^https://www\.anytimefitness\.co\.jp/([a-z0-9_-]+)/$",
-        "exclude_slugs": {
-            "list", "business", "site", "privacy", "company", "mail_setting",
-            "wp-content", "news", "contact", "faq", "guide",
-        },
+        "exclude": {"list", "business", "site", "privacy", "company", "mail_setting",
+                    "news", "contact", "faq", "guide"},
     },
     {
-        "name": "chocoZAP",
-        "mode": "notice",
-        "sitemap": "https://chocozap.jp/sitemap.xml",
+        "name": "chocoZAP", "mode": "notice",
+        "sitemaps": ["https://chocozap.jp/sitemap.xml"],
         "url_regex": r"^https://chocozap\.jp/info/\d+$",
         "title_keywords": ["オープン", "OPEN", "open"],
+    },
+    {
+        "name": "ECOFIT24", "mode": "sitemap",
+        "sitemaps": ["https://www.ecofit24.com/sitemap.xml"],
+        "url_regex": r"^https://www\.ecofit24\.com/shop/([a-z0-9_-]+)/$",
+        "exclude": {"search", "page"},
+    },
+    {
+        "name": "ワールドプラスジム", "mode": "sitemap",
+        "sitemaps": ["https://www.worldplus-gym.com/sitemap.xml"],
+        "url_regex": r"^https://www\.worldplus-gym\.com/shop/([a-z0-9_-]+)\.html$",
+        "exclude": {"area", "stations"},
+    },
+    {
+        "name": "FIT PLACE24", "mode": "sitemap",
+        "sitemaps": ["https://fitplace.jp/sitemap.xml"],
+        "child_match": r"gyms-sitemap\d*\.xml$",
+        "url_regex": r"^https://fitplace\.jp/.+/$",
+        "exclude": set(),
+    },
+    {
+        "name": "LifeFit", "mode": "sitemap",
+        "sitemaps": ["https://lifefit.tech/sitemap.xml"],
+        "url_regex": r"^https://lifefit\.tech/store/([a-z0-9_-]+)/?$",
+        "exclude": {"area"},
+    },
+    {
+        "name": "FIT-EASY", "mode": "sitemap",
+        "sitemaps": ["https://shops.fiteasy.jp/sitemap.xml"],
+        "url_regex": r"^https://shops\.fiteasy\.jp/(shop\d+)/?$",
+        "exclude": set(),
+    },
+    {
+        "name": "URBAN FIT24", "mode": "links",
+        "pages": ["https://urbanfit.jp/gym_info/"],
+        "url_regex": r"https://urbanfit\.jp/store/([a-z0-9_-]+)/",
+        "exclude": set(),
+    },
+    {
+        "name": "FiT24", "mode": "sitemap",
+        "sitemaps": ["https://www.fit24.jp/sitemap.xml"],
+        "fallback_pages": ["https://www.fit24.jp/shop/"],
+        "url_regex": r"https://www\.fit24\.jp/shop/([a-z0-9_-]+)\.html",
+        "exclude": {"area", "stations", "index"},
     },
 ]
 
@@ -47,27 +92,54 @@ def fetch(url):
         return r.read().decode("utf-8", errors="replace")
 
 
-def sitemap_urls(xml_text):
-    root = ET.fromstring(xml_text)
-    return [e.text.strip() for e in root.iter() if e.tag.endswith("}loc") and e.text]
+def sitemap_urls(url, child_match=None, depth=0):
+    """sitemap/sitemapindexを再帰的に辿ってURL一覧を返す。"""
+    root = ET.fromstring(fetch(url))
+    locs = [e.text.strip() for e in root.iter() if e.tag.endswith("}loc") and e.text]
+    if root.tag.endswith("sitemapindex") and depth < 3:
+        out = []
+        for c in locs:
+            if child_match is None or re.search(child_match, c):
+                out += sitemap_urls(c, child_match, depth + 1)
+        return out
+    return locs
+
+
+def match_store(urls, chain):
+    rx = re.compile(chain["url_regex"])
+    out = set()
+    for u in urls:
+        m = rx.search(u) if chain["mode"] == "links" or chain.get("fallback_pages") else rx.match(u)
+        if m:
+            slug = m.group(1) if m.groups() else u
+            if slug not in chain.get("exclude", set()):
+                out.add(u.split("#")[0])
+    return out
+
+
+def page_links(page_urls):
+    links = []
+    for p in page_urls:
+        links += re.findall(r'href=["\']([^"\']+)["\']', fetch(p))
+        links += re.findall(r"https?://[^\s\"'<>]+", fetch(p))
+    return links
 
 
 def collect(chain):
-    """現在のキー(URL)集合を返す。"""
-    rx = re.compile(chain["url_regex"])
-    if chain["mode"] == "store_slug":
-        children = [u for u in sitemap_urls(fetch(chain["sitemap_index"]))
-                    if re.search(chain["child_match"], u)]
-        urls = []
-        for c in children:
-            urls += sitemap_urls(fetch(c))
-        out = set()
-        for u in urls:
-            m = rx.match(u)
-            if m and m.group(1) not in chain["exclude_slugs"]:
-                out.add(u)
-        return out
-    return {u for u in sitemap_urls(fetch(chain["sitemap"])) if rx.match(u)}
+    if chain["mode"] == "links":
+        return match_store(page_links(chain["pages"]), chain)
+    urls, err = [], None
+    for s in chain["sitemaps"]:
+        try:
+            urls += sitemap_urls(s, chain.get("child_match"))
+        except Exception as e:
+            err = e
+    found = match_store(urls, chain)
+    if not found and chain.get("fallback_pages"):
+        found = match_store(page_links(chain["fallback_pages"]), chain)
+    if not found and err:
+        raise err
+    return found
 
 
 def page_title(url):
@@ -75,9 +147,26 @@ def page_title(url):
     return re.sub(r"\s+", " ", m.group(1)).strip() if m else ""
 
 
+def send_line(text):
+    token = os.environ.get("LINE_CHANNEL_ACCESS_TOKEN")
+    user = os.environ.get("LINE_USER_ID")
+    if not (token and user):
+        print("LINE未設定のため通知スキップ(Secrets: LINE_CHANNEL_ACCESS_TOKEN, LINE_USER_ID)")
+        return False
+    chunks = [text[i:i + 4800] for i in range(0, len(text), 4800)][:5]
+    for ch in chunks:
+        body = json.dumps({"to": user, "messages": [{"type": "text", "text": ch}]}).encode()
+        req = urllib.request.Request(
+            "https://api.line.me/v2/bot/message/push", data=body, method="POST",
+            headers={"Content-Type": "application/json", "Authorization": f"Bearer {token}"})
+        with urllib.request.urlopen(req, timeout=30) as r:
+            r.read()
+    return True
+
+
 def main():
     state = json.loads(STATE_FILE.read_text()) if STATE_FILE.exists() else {}
-    report, errors = [], []
+    report, errors, counts = [], [], []
     for chain in CHAINS:
         name = chain["name"]
         try:
@@ -86,48 +175,56 @@ def main():
             errors.append(f"{name}: 取得失敗 ({e})")
             continue
         if not current:
-            errors.append(f"{name}: 0件でした。サイト構造が変わった可能性があります")
+            errors.append(f"{name}: 店舗URLが0件。URLパターンの見直しが必要です")
             continue
         if name not in state:
             state[name] = sorted(current)
-            print(f"[{name}] 初回: {len(current)}件を基準として保存(通知なし)")
+            counts.append(f"{name}: 初回 {len(current)}件を基準保存")
             continue
         new = sorted(current - set(state[name]))
-        found = []
+        found, failed = [], set()
         for u in new:
             if chain["mode"] == "notice":
                 try:
                     t = page_title(u)
                 except Exception as e:
                     errors.append(f"{name}: {u} のタイトル取得失敗 ({e})")
-                    continue  # 状態に入れず次回再試行
+                    failed.add(u)  # 次回再試行
+                    continue
                 if any(k in t for k in chain["title_keywords"]):
                     found.append((t, u))
             else:
                 found.append((u.rstrip("/").rsplit("/", 1)[-1], u))
-        # 取得に失敗していないURLだけ既知にする
-        failed = {u for u in new if any(u in e for e in errors)}
         state[name] = sorted((set(state[name]) | set(new)) - failed)
-        print(f"[{name}] 現在{len(current)}件 / 新規URL{len(new)}件 / 新規出店候補{len(found)}件")
-        for label, u in found:
-            report.append(f"- **{name}**: {label} {u}")
+        counts.append(f"{name}: 現在{len(current)}件 / 新規{len(found)}件")
+        if len(found) > MAX_LISTED:
+            report.append(f"■{name}: {len(found)}件を一度に検出。サイト構造の変更の可能性があります")
+        else:
+            report += [f"■{name} {label}\n{u}" for label, u in found]
 
     STATE_FILE.parent.mkdir(exist_ok=True)
     STATE_FILE.write_text(json.dumps(state, ensure_ascii=False, indent=1) + "\n")
 
     now = datetime.now(JST).strftime("%Y-%m-%d %H:%M JST")
-    lines = [f"## ジム新規出店チェック ({now})", ""]
-    lines += report or ["新規出店の候補はありませんでした。"]
+    md = [f"## ジム新規出店チェック ({now})", ""]
+    md += [r.replace("\n", " ") for r in report] or ["新規出店の候補はありませんでした。"]
+    md += ["", "### チェーン別"] + [f"- {c}" for c in counts]
     if errors:
-        lines += ["", "### 警告"] + [f"- {e}" for e in errors]
-    text = "\n".join(lines) + "\n"
+        md += ["", "### 警告"] + [f"- {e}" for e in errors]
+    text = "\n".join(md) + "\n"
     print(text)
-    Path(__file__).parent.joinpath("latest_report.md").write_text(text)
-    summary = os.environ.get("GITHUB_STEP_SUMMARY")
-    if summary:
-        with open(summary, "a") as f:
+    (ROOT / "latest_report.md").write_text(text)
+    if os.environ.get("GITHUB_STEP_SUMMARY"):
+        with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
             f.write(text)
-    return 1 if errors and len(errors) >= len(CHAINS) else 0
+
+    if report:
+        try:
+            send_line(f"新規ジム候補 ({now})\n\n" + "\n\n".join(report))
+        except Exception as e:
+            print(f"LINE送信失敗: {e}")
+            return 1
+    return 1 if len(errors) >= len(CHAINS) else 0
 
 
 if __name__ == "__main__":

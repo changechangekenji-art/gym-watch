@@ -95,12 +95,17 @@
   "shop311": {
    "name": "堺美原店",
    "pref": "大阪府",
-   "open": "今冬 OPEN"
+   "open": "1/26 OPEN"
   },
   "shop321": {
    "name": "野々市店",
    "pref": "石川県",
    "open": "今冬 OPEN"
+  },
+  "shop362": {
+   "name": "北本店",
+   "pref": "埼玉県",
+   "open": "3/9 OPEN"
   }
  }
 }

@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "WebFetch(domain:shops.fiteasy.jp)",
+      "WebFetch(domain:fiteasy.jp)"
+    ]
+  }
+}

@@ -106,6 +106,21 @@
    "name": "北本店",
    "pref": "埼玉県",
    "open": "3/9 OPEN"
+  },
+  "shop356": {
+   "name": "山形青田店",
+   "pref": "山形県",
+   "open": "2/9 OPEN"
+  },
+  "shop363": {
+   "name": "上越高田店",
+   "pref": "新潟県",
+   "open": "2/17 OPEN"
+  },
+  "shop365": {
+   "name": "甲賀店",
+   "pref": "滋賀県",
+   "open": "2/17 OPEN"
   }
  }
 }

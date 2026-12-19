@@ -97,6 +97,13 @@ CHAINS = [
         "url_regex": r"https://www\.fit24\.jp/shop/([a-z0-9_-]+)\.html",
         "exclude": {"index"},
     },
+    {
+        # FiT24インドアゴルフ(24時間セルフ練習場)。都道府県別の一覧(未出店の県は404でも続行)から店舗ページを拾う
+        "name": "FiT24インドアゴルフ", "mode": "links",
+        "pages": [f"https://www.fit24.jp/shop/{i:02d}/indoorgolf/" for i in range(1, 48)],
+        "url_regex": r"https://www\.fit24\.jp/shop/(indoorgolf_[a-z0-9_-]+)\.html",
+        "exclude": set(),
+    },
 ]
 
 

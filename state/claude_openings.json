@@ -2,5 +2,27 @@
  "source": "各チェーンの公式サイト・PR TIMES・Web検索(Claudeの定期タスクが更新)",
  "note": "FIT-EASY以外のチェーンの、オープン予定店舗(オープン日つき)。キーは チェーン名|店名。baselineがtrueの間は通知しない",
  "baseline": true,
- "shops": {}
+ "shops": {
+  "ECOFIT24|名駅亀島店": {
+   "chain": "ECOFIT24",
+   "name": "名駅亀島店",
+   "pref": "愛知県",
+   "open": "12/21 OPEN",
+   "url": "https://prtimes.jp/main/html/rd/p/000000141.000095989.html"
+  },
+  "FIT PLACE24|明石西インター店": {
+   "chain": "FIT PLACE24",
+   "name": "明石西インター店",
+   "pref": "兵庫県",
+   "open": "12/28 OPEN",
+   "url": "https://akashi-journal.com/openclose/fitplace24akashinishi-ic-2/"
+  },
+  "LifeFit|北習志野駅前店": {
+   "chain": "LifeFit",
+   "name": "北習志野駅前店",
+   "pref": "千葉県",
+   "open": "1/10 OPEN",
+   "url": "https://funabashi-tsushin.com/42625.html"
+  }
+ }
 }

@@ -23,3 +23,16 @@ LINE Notify は2025年3月で終了したため、Messaging API を使います(
 
 ## 初回確認
 手動実行後、ジョブサマリーの「警告」に「店舗URLが0件」が出たチェーンは、URLパターンの見直しが必要です。
+
+## 全体構成(引き継ぎメモ)
+- **A. gym-watch.yml**: `gym_watch.py` を毎日実行し、新店があればLINE送信。状態は `state/seen.json`。
+- **B. FIT-EASY専用**: GitHub ActionsからはFIT-EASYのサイトが403のため、Claudeの定期タスク(毎朝6:47)が `https://shops.fiteasy.jp/new-shops-list-iframe` を読み、差分を `state/claude_fiteasy.json` としてpush → `notify-fiteasy.yml` がLINE通知。
+- **B2. 他チェーンのオープン予定**: Claudeの定期タスクが `state/claude_openings.json`(キーは「チェーン名|店名」)をpush → `notify-openings.yml` がLINE通知。`baseline: true` の間は通知しない。
+- **別件**: `aunsgym_*` と `aunsgym-watch.yml` はAUN'S GYMの口コミ監視。`send_line` を再利用している。本件とは別なので触らない。
+
+## 運用メモ
+- 新店がない日はLINEが来ないのが正常。動作確認は Actions タブか `latest_report.md`。
+- Actionsが状態をコミットするため、pushが拒否されたら `git pull --rebase origin main` してから再push。
+- Secretsは `LINE_CHANNEL_ACCESS_TOKEN` と `LINE_USER_ID`(値はここに書かない)。
+- 重複通知に注意: 同じ新店を複数の定期タスクが報告すると、LINEが2通届く。
+- Googleマップへの保存は、Claude in Chrome経由で非公開リスト「新店チェック」に住所ピンとして追加する試験運用(未登録店は店舗ではなく住所で保存される)。

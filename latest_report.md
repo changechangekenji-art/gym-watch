@@ -1,8 +1,7 @@
-## ジム新規出店チェック (2026-12-19 06:44 JST)
+## ジム新規出店チェック (2026-12-20 06:40 JST)
 
-■FIT-EASY(PR TIMES) 【愛媛県3店舗目・松山市初出店！計300坪の大型店舗が誕生！】ゴルフ・サウナ・岩盤浴、ピラティスまで！楽しみながら健康になれるを叶えるFIT-EASY 松山東長戸店1/13（水）にグランドオープン決定 https://prtimes.jp/main/html/rd/p/000001155.000099487.html
-■FIT-EASY(PR TIMES) 【愛知県西尾市3店舗目！】ゴルフ・サウナ、市内初導入の岩盤浴・カラオケまで！周辺店舗と相互利用で“あなただけの通い方”が見つかる！FIT-EASY 西尾丁田店 1/13（水）にグランドオープン決定 https://prtimes.jp/main/html/rd/p/000001157.000099487.html
-■FIT-EASY(PR TIMES) 【沖縄県5店舗目】県内初導入のFIT-VOICE、ゴルフ・O2ルーム・H2ルームまで完備！運動が得意じゃなくても大丈夫！まずは気分転換から！FIT-EASY 北谷店 1/13（水）グランドオープン決定 https://prtimes.jp/main/html/rd/p/000001158.000099487.html
+■LifeFit fushimikoganomori https://lifefit.tech/store/fushimikoganomori/
+■LifeFit kikunaekimae https://lifefit.tech/store/kikunaekimae/
 
 ### チェーン別
 - エニタイムフィットネス: 現在3344件 / 新規0件
@@ -10,9 +9,10 @@
 - ECOFIT24: 現在29件 / 新規0件
 - ワールドプラスジム: 現在160件 / 新規0件
 - FIT PLACE24: 現在498件 / 新規0件
-- LifeFit: 現在567件 / 新規0件
-- FIT-EASY(PR TIMES): 現在151件 / 新規3件
+- LifeFit: 現在570件 / 新規2件
+- FIT-EASY(PR TIMES): 現在151件 / 新規0件
 - FiT24(PR TIMES): 現在23件 / 新規0件
 - URBAN FIT24: 現在19件 / 新規0件
 - FiT24(トップ新店情報): 現在0件 / 新規0件
 - FiT24: 現在123件 / 新規0件
+- FiT24インドアゴルフ: 初回 27件を基準保存

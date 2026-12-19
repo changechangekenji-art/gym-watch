@@ -1,0 +1,6 @@
+{
+ "source": "各チェーンの公式サイト・PR TIMES・Web検索(Claudeの定期タスクが更新)",
+ "note": "FIT-EASY以外のチェーンの、オープン予定店舗(オープン日つき)。キーは チェーン名|店名。baselineがtrueの間は通知しない",
+ "baseline": true,
+ "shops": {}
+}

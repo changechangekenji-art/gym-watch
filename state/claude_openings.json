@@ -1,5 +1,5 @@
 {
- "source": "各チェーンの公式サイト・PR TIMES・Web検索(Claudeの定期タスクが更新)",
+ "source": "各チェーンの公式サイト・PR TIMES・Web検索(Museの定期タスクが更新)",
  "note": "FIT-EASY以外のチェーンの、オープン予定店舗(オープン日つき)。キーは チェーン名|店名。baselineがtrueの間は通知しない",
  "baseline": true,
  "shops": {
@@ -23,6 +23,307 @@
    "pref": "千葉県",
    "open": "1/10 OPEN",
    "url": "https://funabashi-tsushin.com/42625.html"
+  },
+  "エニタイムフィットネス|三軒茶屋東店": {
+   "chain": "エニタイムフィットネス",
+   "name": "三軒茶屋東店",
+   "pref": "東京都",
+   "open": "12/25 OPEN",
+   "url": "https://www.instagram.com/p/DgxcE6nhTKN/"
+  },
+  "エニタイムフィットネス|中野本町店": {
+   "chain": "エニタイムフィットネス",
+   "name": "中野本町店",
+   "pref": "東京都",
+   "open": "2/7 OPEN",
+   "url": "https://www.instagram.com/p/Dgi7qUKB7Xj/"
+  },
+  "chocoZAP|いわき平もみじ町": {
+   "chain": "chocoZAP",
+   "name": "いわき平もみじ町",
+   "pref": "福島県",
+   "open": "12/22 OPEN",
+   "url": "https://chocozap.jp/studios/newest"
+  },
+  "chocoZAP|前橋日吉": {
+   "chain": "chocoZAP",
+   "name": "前橋日吉",
+   "pref": "群馬県",
+   "open": "12/22 OPEN",
+   "url": "https://chocozap.jp/studios/newest"
+  },
+  "chocoZAP|平塚紅谷町": {
+   "chain": "chocoZAP",
+   "name": "平塚紅谷町",
+   "pref": "神奈川県",
+   "open": "12/22 OPEN",
+   "url": "https://chocozap.jp/studios/newest"
+  },
+  "chocoZAP|名古屋錦一丁目": {
+   "chain": "chocoZAP",
+   "name": "名古屋錦一丁目",
+   "pref": "愛知県",
+   "open": "12/22 OPEN",
+   "url": "https://chocozap.jp/studios/newest"
+  },
+  "chocoZAP|西淀川姫島": {
+   "chain": "chocoZAP",
+   "name": "西淀川姫島",
+   "pref": "大阪府",
+   "open": "12/22 OPEN",
+   "url": "https://chocozap.jp/studios/newest"
+  },
+  "chocoZAP|江田島大柿": {
+   "chain": "chocoZAP",
+   "name": "江田島大柿",
+   "pref": "広島県",
+   "open": "12/22 OPEN",
+   "url": "https://chocozap.jp/studios/newest"
+  },
+  "chocoZAP|福島黒岩": {
+   "chain": "chocoZAP",
+   "name": "福島黒岩",
+   "pref": "福島県",
+   "open": "12/23 OPEN",
+   "url": "https://chocozap.jp/studios/newest"
+  },
+  "chocoZAP|東青梅二丁目": {
+   "chain": "chocoZAP",
+   "name": "東青梅二丁目",
+   "pref": "東京都",
+   "open": "12/23 OPEN",
+   "url": "https://chocozap.jp/studios/newest"
+  },
+  "chocoZAP|藤沢長後": {
+   "chain": "chocoZAP",
+   "name": "藤沢長後",
+   "pref": "神奈川県",
+   "open": "12/23 OPEN",
+   "url": "https://chocozap.jp/studios/newest"
+  },
+  "chocoZAP|広島八丁堀": {
+   "chain": "chocoZAP",
+   "name": "広島八丁堀",
+   "pref": "広島県",
+   "open": "12/23 OPEN",
+   "url": "https://chocozap.jp/studios/newest"
+  },
+  "chocoZAP|宮崎日向": {
+   "chain": "chocoZAP",
+   "name": "宮崎日向",
+   "pref": "宮崎県",
+   "open": "12/23 OPEN",
+   "url": "https://chocozap.jp/studios/newest"
+  },
+  "chocoZAP|鹿児島東谷山": {
+   "chain": "chocoZAP",
+   "name": "鹿児島東谷山",
+   "pref": "鹿児島県",
+   "open": "12/23 OPEN",
+   "url": "https://chocozap.jp/studios/newest"
+  },
+  "chocoZAP|ひたちなか高場": {
+   "chain": "chocoZAP",
+   "name": "ひたちなか高場",
+   "pref": "茨城県",
+   "open": "12/24 OPEN",
+   "url": "https://chocozap.jp/studios/newest"
+  },
+  "chocoZAP|津田沼北口": {
+   "chain": "chocoZAP",
+   "name": "津田沼北口",
+   "pref": "千葉県",
+   "open": "12/24 OPEN",
+   "url": "https://chocozap.jp/studios/newest"
+  },
+  "chocoZAP|大阪城北詰": {
+   "chain": "chocoZAP",
+   "name": "大阪城北詰",
+   "pref": "大阪府",
+   "open": "12/24 OPEN",
+   "url": "https://chocozap.jp/studios/newest"
+  },
+  "chocoZAP|長田六番町": {
+   "chain": "chocoZAP",
+   "name": "長田六番町",
+   "pref": "兵庫県",
+   "open": "12/24 OPEN",
+   "url": "https://chocozap.jp/studios/newest"
+  },
+  "chocoZAP|大橋駅前": {
+   "chain": "chocoZAP",
+   "name": "大橋駅前",
+   "pref": "福岡県",
+   "open": "12/24 OPEN",
+   "url": "https://chocozap.jp/studios/newest"
+  },
+  "chocoZAP|イオンモールとなみ": {
+   "chain": "chocoZAP",
+   "name": "イオンモールとなみ",
+   "pref": "富山県",
+   "open": "12/25 OPEN",
+   "url": "https://chocozap.jp/studios/newest"
+  },
+  "chocoZAP|帯広西21条南": {
+   "chain": "chocoZAP",
+   "name": "帯広西21条南",
+   "pref": "北海道",
+   "open": "12/27 OPEN",
+   "url": "https://chocozap.jp/studios/newest"
+  },
+  "chocoZAP|鹿沼上野": {
+   "chain": "chocoZAP",
+   "name": "鹿沼上野",
+   "pref": "栃木県",
+   "open": "12/28 OPEN",
+   "url": "https://chocozap.jp/studios/newest"
+  },
+  "chocoZAP|大網白里": {
+   "chain": "chocoZAP",
+   "name": "大網白里",
+   "pref": "千葉県",
+   "open": "12/28 OPEN",
+   "url": "https://chocozap.jp/studios/newest"
+  },
+  "chocoZAP|町屋一丁目": {
+   "chain": "chocoZAP",
+   "name": "町屋一丁目",
+   "pref": "東京都",
+   "open": "12/28 OPEN",
+   "url": "https://chocozap.jp/studios/newest"
+  },
+  "chocoZAP|元住吉駅東": {
+   "chain": "chocoZAP",
+   "name": "元住吉駅東",
+   "pref": "神奈川県",
+   "open": "12/28 OPEN",
+   "url": "https://chocozap.jp/studios/newest"
+  },
+  "chocoZAP|天王町一丁目": {
+   "chain": "chocoZAP",
+   "name": "天王町一丁目",
+   "pref": "神奈川県",
+   "open": "12/28 OPEN",
+   "url": "https://chocozap.jp/studios/newest"
+  },
+  "chocoZAP|甲州塩山": {
+   "chain": "chocoZAP",
+   "name": "甲州塩山",
+   "pref": "山梨県",
+   "open": "12/28 OPEN",
+   "url": "https://chocozap.jp/studios/newest"
+  },
+  "chocoZAP|半田美原": {
+   "chain": "chocoZAP",
+   "name": "半田美原",
+   "pref": "愛知県",
+   "open": "12/28 OPEN",
+   "url": "https://chocozap.jp/studios/newest"
+  },
+  "chocoZAP|岡崎百々西": {
+   "chain": "chocoZAP",
+   "name": "岡崎百々西",
+   "pref": "愛知県",
+   "open": "12/28 OPEN",
+   "url": "https://chocozap.jp/studios/newest"
+  },
+  "chocoZAP|堺山田": {
+   "chain": "chocoZAP",
+   "name": "堺山田",
+   "pref": "大阪府",
+   "open": "12/28 OPEN",
+   "url": "https://chocozap.jp/studios/newest"
+  },
+  "chocoZAP|別府元町": {
+   "chain": "chocoZAP",
+   "name": "別府元町",
+   "pref": "大分県",
+   "open": "12/28 OPEN",
+   "url": "https://chocozap.jp/studios/newest"
+  },
+  "chocoZAP|八王子明神町四丁目": {
+   "chain": "chocoZAP",
+   "name": "八王子明神町四丁目",
+   "pref": "東京都",
+   "open": "1/6 OPEN",
+   "url": "https://chocozap.jp/studios/newest"
+  },
+  "chocoZAP|戸塚品濃町": {
+   "chain": "chocoZAP",
+   "name": "戸塚品濃町",
+   "pref": "神奈川県",
+   "open": "1/6 OPEN",
+   "url": "https://chocozap.jp/studios/newest"
+  },
+  "chocoZAP|南越谷一丁目": {
+   "chain": "chocoZAP",
+   "name": "南越谷一丁目",
+   "pref": "埼玉県",
+   "open": "1/8 OPEN",
+   "url": "https://chocozap.jp/studios/newest"
+  },
+  "chocoZAP|福生本町": {
+   "chain": "chocoZAP",
+   "name": "福生本町",
+   "pref": "東京都",
+   "open": "1/8 OPEN",
+   "url": "https://chocozap.jp/studios/newest"
+  },
+  "chocoZAP|広島観音": {
+   "chain": "chocoZAP",
+   "name": "広島観音",
+   "pref": "広島県",
+   "open": "1/8 OPEN",
+   "url": "https://chocozap.jp/studios/newest"
+  },
+  "chocoZAP|伊勢崎宮子町": {
+   "chain": "chocoZAP",
+   "name": "伊勢崎宮子町",
+   "pref": "群馬県",
+   "open": "1/13 OPEN",
+   "url": "https://chocozap.jp/studios/newest"
+  },
+  "chocoZAP|高崎飯塚町": {
+   "chain": "chocoZAP",
+   "name": "高崎飯塚町",
+   "pref": "群馬県",
+   "open": "1/13 OPEN",
+   "url": "https://chocozap.jp/studios/newest"
+  },
+  "chocoZAP|上尾柏座一丁目": {
+   "chain": "chocoZAP",
+   "name": "上尾柏座一丁目",
+   "pref": "埼玉県",
+   "open": "1/13 OPEN",
+   "url": "https://chocozap.jp/studios/newest"
+  },
+  "chocoZAP|市川下貝塚": {
+   "chain": "chocoZAP",
+   "name": "市川下貝塚",
+   "pref": "千葉県",
+   "open": "1/13 OPEN",
+   "url": "https://chocozap.jp/studios/newest"
+  },
+  "chocoZAP|西日暮里一丁目": {
+   "chain": "chocoZAP",
+   "name": "西日暮里一丁目",
+   "pref": "東京都",
+   "open": "1/13 OPEN",
+   "url": "https://chocozap.jp/studios/newest"
+  },
+  "chocoZAP|丸子通一丁目": {
+   "chain": "chocoZAP",
+   "name": "丸子通一丁目",
+   "pref": "神奈川県",
+   "open": "1/13 OPEN",
+   "url": "https://chocozap.jp/studios/newest"
+  },
+  "chocoZAP|米子西町": {
+   "chain": "chocoZAP",
+   "name": "米子西町",
+   "pref": "鳥取県",
+   "open": "1/13 OPEN",
+   "url": "https://chocozap.jp/studios/newest"
   }
  }
 }

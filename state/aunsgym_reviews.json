@@ -9,9 +9,9 @@
  "aichi/sako": {
   "maps_url": "https://maps.app.goo.gl/26CU2s3tfkuPkaNP7",
   "name": "名古屋栄生店",
-  "rating": "4.9",
+  "rating": "5.0",
   "region": "中部",
-  "review_count": "32"
+  "review_count": "50"
  },
  "aichi/shichibancho": {
   "maps_url": "https://maps.app.goo.gl/QpJvq4XpsGpimGp58",
@@ -51,7 +51,7 @@
  "kanagawa/kanazawa-hakkei": {
   "maps_url": "https://www.google.com/maps/search/?api=1&query=%E7%A5%9E%E5%A5%88%E5%B7%9D%E7%9C%8C%E6%A8%AA%E6%B5%9C%E5%B8%82%E9%87%91%E6%B2%A2%E5%8C%BA%E5%85%AD%E6%B5%A61-12-21",
   "name": "金沢八景店",
-  "rating": "4.3",
+  "rating": "4.5",
   "region": "関東",
   "review_count": "17"
  },

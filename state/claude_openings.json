@@ -324,6 +324,62 @@
    "pref": "鳥取県",
    "open": "1/13 OPEN",
    "url": "https://chocozap.jp/studios/newest"
+  },
+  "エニタイムフィットネス|取手中央店": {
+   "chain": "エニタイムフィットネス",
+   "name": "取手中央店",
+   "pref": "茨城県",
+   "open": "1/16 OPEN",
+   "url": "https://toride-moriya-tsukubamirai.goguynet.jp/2026/12/17/anytime-toride-chuo/"
+  },
+  "エニタイムフィットネス|海老名店": {
+   "chain": "エニタイムフィットネス",
+   "name": "海老名店",
+   "pref": "神奈川県",
+   "open": "1/19 OPEN",
+   "url": "https://atsugi-mediaroke.kanagawa.jp/archives/4510"
+  },
+  "ECOFIT24|春日井如意申店": {
+   "chain": "ECOFIT24",
+   "name": "春日井如意申店",
+   "pref": "愛知県",
+   "open": "1/11 OPEN",
+   "url": "https://prtimes.jp/main/html/rd/p/000000139.000095989.html"
+  },
+  "FIT PLACE24|守口市駅前店": {
+   "chain": "FIT PLACE24",
+   "name": "守口市駅前店",
+   "pref": "大阪府",
+   "open": "12/21 OPEN",
+   "url": "https://kawachi-sanpo.com/fitplace24-moriguchishi/"
+  },
+  "FIT PLACE24|海老名河原口店": {
+   "chain": "FIT PLACE24",
+   "name": "海老名河原口店",
+   "pref": "神奈川県",
+   "open": "12/24 OPEN",
+   "url": "https://atsugi-mediaroke.kanagawa.jp/archives/5415"
+  },
+  "LifeFit|本厚木駅前店": {
+   "chain": "LifeFit",
+   "name": "本厚木駅前店",
+   "pref": "神奈川県",
+   "open": "12/26 OPEN",
+   "url": "https://atsugi-mediaroke.kanagawa.jp/archives/5545"
+  },
+  "LifeFit|蕨駅前店": {
+   "chain": "LifeFit",
+   "name": "蕨駅前店",
+   "pref": "埼玉県",
+   "open": "12/26 OPEN",
+   "url": "https://kawaguchi-magazine.com/archives/192103"
+  },
+  "LifeFit|熊谷広瀬店": {
+   "chain": "LifeFit",
+   "name": "熊谷広瀬店",
+   "pref": "埼玉県",
+   "open": "12/26 OPEN",
+   "url": "https://saikura.info/open-lifefit-kumagaya-hirose-20261226/"
   }
  }
 }

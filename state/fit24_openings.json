@@ -1,0 +1,156 @@
+{
+ "shops": {
+  "FiT24|御器所駅前店": {
+   "chain": "FiT24",
+   "name": "御器所駅前店",
+   "pref": "愛知県",
+   "kind": "開店",
+   "open": "2027年春 OPEN",
+   "url": "https://www.fit24.jp/top.html"
+  },
+  "FiT24|大阪千里店": {
+   "chain": "FiT24",
+   "name": "大阪千里店",
+   "pref": "大阪府",
+   "kind": "開店",
+   "open": "2026/12/10(木) OPEN",
+   "url": "https://www.fit24.jp/top.html"
+  },
+  "FiT24|旭川大町店|リニューアル": {
+   "chain": "FiT24",
+   "name": "旭川大町店",
+   "pref": "北海道",
+   "kind": "リニューアル",
+   "open": "2027/1/19(火) リニューアル",
+   "url": "https://www.fit24.jp/top.html"
+  },
+  "FiT24|盛岡バイパス店|リニューアル": {
+   "chain": "FiT24",
+   "name": "盛岡バイパス店",
+   "pref": "岩手県",
+   "kind": "リニューアル",
+   "open": "2027/1/28(木) リニューアル",
+   "url": "https://www.fit24.jp/top.html"
+  },
+  "FiT24|つくば学園店|リニューアル": {
+   "chain": "FiT24",
+   "name": "つくば学園店",
+   "pref": "茨城県",
+   "kind": "リニューアル",
+   "open": "2026/12/15(火) リニューアル",
+   "url": "https://www.fit24.jp/top.html"
+  },
+  "FiT24|土浦荒川沖店|リニューアル": {
+   "chain": "FiT24",
+   "name": "土浦荒川沖店",
+   "pref": "茨城県",
+   "kind": "リニューアル",
+   "open": "2027/1/12(火) リニューアル",
+   "url": "https://www.fit24.jp/top.html"
+  },
+  "FiT24|高崎大八木店": {
+   "chain": "FiT24",
+   "name": "高崎大八木店",
+   "pref": "群馬県",
+   "kind": "開店",
+   "open": "2027年春 OPEN",
+   "url": "https://www.fit24.jp/top.html"
+  },
+  "FiT24|館林松原店": {
+   "chain": "FiT24",
+   "name": "館林松原店",
+   "pref": "群馬県",
+   "kind": "開店",
+   "open": "2027年春 OPEN",
+   "url": "https://www.fit24.jp/top.html"
+  },
+  "FiT24|上尾西口駅前店|リニューアル": {
+   "chain": "FiT24",
+   "name": "上尾西口駅前店",
+   "pref": "埼玉県",
+   "kind": "リニューアル",
+   "open": "2026/12/23(水) リニューアル",
+   "url": "https://www.fit24.jp/top.html"
+  },
+  "FiT24|春日部ユリノキ通り店|リニューアル": {
+   "chain": "FiT24",
+   "name": "春日部ユリノキ通り店",
+   "pref": "埼玉県",
+   "kind": "リニューアル",
+   "open": "2026/12/16(水) リニューアル",
+   "url": "https://www.fit24.jp/top.html"
+  },
+  "FiT24|和光光が丘店|リニューアル": {
+   "chain": "FiT24",
+   "name": "和光光が丘店",
+   "pref": "埼玉県",
+   "kind": "リニューアル",
+   "open": "2026/12/16(水) リニューアル",
+   "url": "https://www.fit24.jp/top.html"
+  },
+  "FiT24|千葉花見川店|リニューアル": {
+   "chain": "FiT24",
+   "name": "千葉花見川店",
+   "pref": "千葉県",
+   "kind": "リニューアル",
+   "open": "2026/12/21(月) リニューアル",
+   "url": "https://www.fit24.jp/top.html"
+  },
+  "FiT24|富里インター店|リニューアル": {
+   "chain": "FiT24",
+   "name": "富里インター店",
+   "pref": "千葉県",
+   "kind": "リニューアル",
+   "open": "2026/12/21(月) リニューアル",
+   "url": "https://www.fit24.jp/top.html"
+  },
+  "FiT24|成田ニュータウン店|リニューアル": {
+   "chain": "FiT24",
+   "name": "成田ニュータウン店",
+   "pref": "千葉県",
+   "kind": "リニューアル",
+   "open": "2027/1/12(火) リニューアル",
+   "url": "https://www.fit24.jp/top.html"
+  },
+  "FiT24|立川幸町店|リニューアル": {
+   "chain": "FiT24",
+   "name": "立川幸町店",
+   "pref": "東京都",
+   "kind": "リニューアル",
+   "open": "2026/12/16(水) リニューアル",
+   "url": "https://www.fit24.jp/top.html"
+  },
+  "FiT24|羽村店": {
+   "chain": "FiT24",
+   "name": "羽村店",
+   "pref": "東京都",
+   "kind": "開店",
+   "open": "2026/12/16(水) OPEN",
+   "url": "https://www.fit24.jp/top.html"
+  },
+  "FiT24|瑞江駅前店|リニューアル": {
+   "chain": "FiT24",
+   "name": "瑞江駅前店",
+   "pref": "東京都",
+   "kind": "リニューアル",
+   "open": "2027/1/15(金) リニューアル",
+   "url": "https://www.fit24.jp/top.html"
+  },
+  "FiT24|伊勢原店|リニューアル": {
+   "chain": "FiT24",
+   "name": "伊勢原店",
+   "pref": "神奈川県",
+   "kind": "リニューアル",
+   "open": "2027/1/12(火) リニューアル",
+   "url": "https://www.fit24.jp/top.html"
+  },
+  "FiT24|新潟寺尾店": {
+   "chain": "FiT24",
+   "name": "新潟寺尾店",
+   "pref": "新潟県",
+   "kind": "開店",
+   "open": "2027/1/8(金) OPEN",
+   "url": "https://www.fit24.jp/top.html"
+  }
+ }
+}

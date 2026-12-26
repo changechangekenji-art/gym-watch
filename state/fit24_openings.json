@@ -151,6 +151,326 @@
    "kind": "開店",
    "open": "2027/1/8(金) OPEN",
    "url": "https://www.fit24.jp/top.html"
+  },
+  "FIT PLACE24|釧路鳥取大通店": {
+   "chain": "FIT PLACE24",
+   "name": "釧路鳥取大通店",
+   "pref": "北海道",
+   "kind": "開店",
+   "open": "NEW掲載中",
+   "url": "https://fitplace.jp/gyms/kushiro-tottoriodori/"
+  },
+  "FIT PLACE24|仙台泉インター店": {
+   "chain": "FIT PLACE24",
+   "name": "仙台泉インター店",
+   "pref": "宮城県",
+   "kind": "開店",
+   "open": "NEW掲載中",
+   "url": "https://fitplace.jp/gyms/sendaiizumi-inter/"
+  },
+  "FIT PLACE24|仙台泉バイパス店": {
+   "chain": "FIT PLACE24",
+   "name": "仙台泉バイパス店",
+   "pref": "宮城県",
+   "kind": "開店",
+   "open": "NEW掲載中",
+   "url": "https://fitplace.jp/gyms/sendaiizumibypass/"
+  },
+  "FIT PLACE24|福島南店": {
+   "chain": "FIT PLACE24",
+   "name": "福島南店",
+   "pref": "福島県",
+   "kind": "開店",
+   "open": "12/28 OPEN",
+   "url": "https://fitplace.jp/gyms/fukushimaminami/"
+  },
+  "FIT PLACE24|巣鴨店": {
+   "chain": "FIT PLACE24",
+   "name": "巣鴨店",
+   "pref": "東京都",
+   "kind": "開店",
+   "open": "12/28 OPEN",
+   "url": "https://fitplace.jp/gyms/sugamo/"
+  },
+  "FIT PLACE24|狛江店": {
+   "chain": "FIT PLACE24",
+   "name": "狛江店",
+   "pref": "東京都",
+   "kind": "開店",
+   "open": "NEW掲載中",
+   "url": "https://fitplace.jp/gyms/komae/"
+  },
+  "FIT PLACE24|福生店": {
+   "chain": "FIT PLACE24",
+   "name": "福生店",
+   "pref": "東京都",
+   "kind": "開店",
+   "open": "NEW掲載中",
+   "url": "https://fitplace.jp/gyms/fussa/"
+  },
+  "FIT PLACE24|久米川店": {
+   "chain": "FIT PLACE24",
+   "name": "久米川店",
+   "pref": "東京都",
+   "kind": "開店",
+   "open": "NEW掲載中",
+   "url": "https://fitplace.jp/gyms/kumegawa/"
+  },
+  "FIT PLACE24|川口元郷店": {
+   "chain": "FIT PLACE24",
+   "name": "川口元郷店",
+   "pref": "埼玉県",
+   "kind": "開店",
+   "open": "NEW掲載中",
+   "url": "https://fitplace.jp/gyms/kawaguchi-motogo/"
+  },
+  "FIT PLACE24|春日部小渕店": {
+   "chain": "FIT PLACE24",
+   "name": "春日部小渕店",
+   "pref": "埼玉県",
+   "kind": "開店",
+   "open": "1/12 OPEN",
+   "url": "https://fitplace.jp/gyms/kasukabe-kobuchi/"
+  },
+  "FIT PLACE24|柏豊四季店": {
+   "chain": "FIT PLACE24",
+   "name": "柏豊四季店",
+   "pref": "千葉県",
+   "kind": "開店",
+   "open": "1/28 OPEN",
+   "url": "https://fitplace.jp/gyms/kashiwa-toyoshiki/"
+  },
+  "FIT PLACE24|松戸六高台店": {
+   "chain": "FIT PLACE24",
+   "name": "松戸六高台店",
+   "pref": "千葉県",
+   "kind": "開店",
+   "open": "NEW掲載中",
+   "url": "https://fitplace.jp/gyms/matsudo-rokkodai/"
+  },
+  "FIT PLACE24|君津店": {
+   "chain": "FIT PLACE24",
+   "name": "君津店",
+   "pref": "千葉県",
+   "kind": "開店",
+   "open": "NEW掲載中",
+   "url": "https://fitplace.jp/gyms/kimitsu/"
+  },
+  "FIT PLACE24|辻堂店": {
+   "chain": "FIT PLACE24",
+   "name": "辻堂店",
+   "pref": "神奈川県",
+   "kind": "開店",
+   "open": "NEW掲載中",
+   "url": "https://fitplace.jp/gyms/tsujido/"
+  },
+  "FIT PLACE24|磯子店": {
+   "chain": "FIT PLACE24",
+   "name": "磯子店",
+   "pref": "神奈川県",
+   "kind": "開店",
+   "open": "NEW掲載中",
+   "url": "https://fitplace.jp/gyms/isogo/"
+  },
+  "FIT PLACE24|いずみ野駅前店": {
+   "chain": "FIT PLACE24",
+   "name": "いずみ野駅前店",
+   "pref": "神奈川県",
+   "kind": "開店",
+   "open": "NEW掲載中",
+   "url": "https://fitplace.jp/gyms/izuminoekimae/"
+  },
+  "FIT PLACE24|高崎中泉店": {
+   "chain": "FIT PLACE24",
+   "name": "高崎中泉店",
+   "pref": "群馬県",
+   "kind": "開店",
+   "open": "NEW掲載中",
+   "url": "https://fitplace.jp/gyms/takasaki-nakaizumi/"
+  },
+  "FIT PLACE24|前橋天川大島店": {
+   "chain": "FIT PLACE24",
+   "name": "前橋天川大島店",
+   "pref": "群馬県",
+   "kind": "開店",
+   "open": "1/28 OPEN",
+   "url": "https://fitplace.jp/gyms/maebashi-amagawaoshima/"
+  },
+  "FIT PLACE24|福井灯明寺店": {
+   "chain": "FIT PLACE24",
+   "name": "福井灯明寺店",
+   "pref": "福井県",
+   "kind": "開店",
+   "open": "NEW掲載中",
+   "url": "https://fitplace.jp/gyms/fukui-tomyoji/"
+  },
+  "FIT PLACE24|美濃加茂店": {
+   "chain": "FIT PLACE24",
+   "name": "美濃加茂店",
+   "pref": "岐阜県",
+   "kind": "開店",
+   "open": "NEW掲載中",
+   "url": "https://fitplace.jp/gyms/minokamo/"
+  },
+  "FIT PLACE24|富士店": {
+   "chain": "FIT PLACE24",
+   "name": "富士店",
+   "pref": "静岡県",
+   "kind": "開店",
+   "open": "NEW掲載中",
+   "url": "https://fitplace.jp/gyms/fuji/"
+  },
+  "FIT PLACE24|裾野店": {
+   "chain": "FIT PLACE24",
+   "name": "裾野店",
+   "pref": "静岡県",
+   "kind": "開店",
+   "open": "NEW掲載中",
+   "url": "https://fitplace.jp/gyms/susono/"
+  },
+  "FIT PLACE24|浜北店": {
+   "chain": "FIT PLACE24",
+   "name": "浜北店",
+   "pref": "静岡県",
+   "kind": "開店",
+   "open": "NEW掲載中",
+   "url": "https://fitplace.jp/gyms/hamakita/"
+  },
+  "FIT PLACE24|豊山店": {
+   "chain": "FIT PLACE24",
+   "name": "豊山店",
+   "pref": "愛知県",
+   "kind": "開店",
+   "open": "NEW掲載中",
+   "url": "https://fitplace.jp/gyms/toyoyama/"
+  },
+  "FIT PLACE24|近鉄八尾店": {
+   "chain": "FIT PLACE24",
+   "name": "近鉄八尾店",
+   "pref": "大阪府",
+   "kind": "開店",
+   "open": "NEW掲載中",
+   "url": "https://fitplace.jp/gyms/kintetsu-yao/"
+  },
+  "FIT PLACE24|堺筋本町店": {
+   "chain": "FIT PLACE24",
+   "name": "堺筋本町店",
+   "pref": "大阪府",
+   "kind": "開店",
+   "open": "NEW掲載中",
+   "url": "https://fitplace.jp/gyms/sakaisuji-honmachi/"
+  },
+  "FIT PLACE24|西中島南方店": {
+   "chain": "FIT PLACE24",
+   "name": "西中島南方店",
+   "pref": "大阪府",
+   "kind": "開店",
+   "open": "NEW掲載中",
+   "url": "https://fitplace.jp/gyms/nishinakajima-minamigata/"
+  },
+  "FIT PLACE24|京都八幡店": {
+   "chain": "FIT PLACE24",
+   "name": "京都八幡店",
+   "pref": "京都府",
+   "kind": "開店",
+   "open": "NEW掲載中",
+   "url": "https://fitplace.jp/gyms/kyoto-yawata/"
+  },
+  "FIT PLACE24|千本中立売店": {
+   "chain": "FIT PLACE24",
+   "name": "千本中立売店",
+   "pref": "京都府",
+   "kind": "開店",
+   "open": "NEW掲載中",
+   "url": "https://fitplace.jp/gyms/senbon-nakadachiuri/"
+  },
+  "FIT PLACE24|明石西インター店": {
+   "chain": "FIT PLACE24",
+   "name": "明石西インター店",
+   "pref": "兵庫県",
+   "kind": "開店",
+   "open": "12/28 OPEN",
+   "url": "https://fitplace.jp/gyms/akashinishi-inter/"
+  },
+  "FIT PLACE24|御影店": {
+   "chain": "FIT PLACE24",
+   "name": "御影店",
+   "pref": "兵庫県",
+   "kind": "開店",
+   "open": "NEW掲載中",
+   "url": "https://fitplace.jp/gyms/mikage/"
+  },
+  "FIT PLACE24|生駒店": {
+   "chain": "FIT PLACE24",
+   "name": "生駒店",
+   "pref": "奈良県",
+   "kind": "開店",
+   "open": "NEW掲載中",
+   "url": "https://fitplace.jp/gyms/ikoma/"
+  },
+  "FIT PLACE24|広島祇園店": {
+   "chain": "FIT PLACE24",
+   "name": "広島祇園店",
+   "pref": "広島県",
+   "kind": "開店",
+   "open": "NEW掲載中",
+   "url": "https://fitplace.jp/gyms/hiroshima-gion/"
+  },
+  "FIT PLACE24|春日惣利店": {
+   "chain": "FIT PLACE24",
+   "name": "春日惣利店",
+   "pref": "福岡県",
+   "kind": "開店",
+   "open": "NEW掲載中",
+   "url": "https://fitplace.jp/gyms/kasuga-sori/"
+  },
+  "FIT PLACE24|福岡赤坂店": {
+   "chain": "FIT PLACE24",
+   "name": "福岡赤坂店",
+   "pref": "福岡県",
+   "kind": "開店",
+   "open": "NEW掲載中",
+   "url": "https://fitplace.jp/gyms/fukuoka-akasaka/"
+  },
+  "FIT PLACE24|熊本光の森店": {
+   "chain": "FIT PLACE24",
+   "name": "熊本光の森店",
+   "pref": "熊本県",
+   "kind": "開店",
+   "open": "1/28 OPEN",
+   "url": "https://fitplace.jp/gyms/kumamoto-hikarinomori/"
+  },
+  "FIT PLACE24|豊見城店": {
+   "chain": "FIT PLACE24",
+   "name": "豊見城店",
+   "pref": "沖縄県",
+   "kind": "開店",
+   "open": "NEW掲載中",
+   "url": "https://fitplace.jp/gyms/tomigusuku/"
+  },
+  "JOYFIT|駒込|閉店": {
+   "chain": "JOYFIT",
+   "name": "駒込",
+   "pref": "東京都",
+   "kind": "閉店",
+   "open": "日付未確認 閉店",
+   "url": "https://joyfit.jp/komagome/2026/11/07/joyfit24%e9%a7%92%e8%be%bc-%e9%96%89%e5%ba%97%e3%81%8a%e3%82%88%e3%81%b3%e5%b7%a3%e9%b4%a8%e5%ba%97%e3%81%b8%e3%81%ae%e7%b5%b1%e5%90%88%e3%81%ae%e3%81%8a%e7%9f%a5%e3%82%89%e3%81%9b/"
+  },
+  "JOYFIT|ジムLITE 川崎砂子2丁目|閉店": {
+   "chain": "JOYFIT",
+   "name": "ジムLITE 川崎砂子2丁目",
+   "pref": "神奈川県",
+   "kind": "閉店",
+   "open": "2026/12/29 閉店",
+   "url": "https://joyfit.jp/kawasakiisago2/2026/11/16/%e3%80%90%e9%87%8d%e8%a6%81%e3%80%91joyfit24%e3%82%b8%e3%83%a0lite%e5%b7%9d%e5%b4%8e%e7%a0%82%e5%ad%90%e4%ba%8c%e4%b8%81%e7%9b%ae-%e9%96%89%e5%ba%97%e3%81%ae%e3%81%8a%e7%9f%a5%e3%82%89%e3%81%9b/"
+  },
+  "JOYFIT|谷町四丁目|閉店": {
+   "chain": "JOYFIT",
+   "name": "谷町四丁目",
+   "pref": "大阪府",
+   "kind": "閉店",
+   "open": "2027/2/18 閉店",
+   "url": "https://joyfit.jp/taniyon/2026/12/19/%e3%80%8ejoyfit24%e8%b0%b7%e7%94%ba%e5%9b%9b%e4%b8%81%e7%9b%ae%e3%80%8f%e9%96%89%e5%ba%97%e3%81%ae%e3%81%8a%e7%9f%a5%e3%82%89%e3%81%9b/"
   }
  }
 }

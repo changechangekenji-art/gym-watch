@@ -1,7 +1,6 @@
 {
  "source": "各チェーンの公式サイト・PR TIMES・Web検索(Museの定期タスクが更新)",
- "note": "各チェーンの開店・閉店・リニューアル予定(オープン日つき)。キーは チェーン名|店名(閉店・リニューアルは末尾に |閉店 / |リニューアル)。kindは開店/閉店/リニューアル。baselineがtrueの間は通知しない",
- "baseline": true,
+ "note": "各チェーンの開店・閉店・リニューアル予定。キーは チェーン名|店名(閉店・リニューアルは末尾に |閉店 / |リニューアル)。LINE報告は daily_report.py が state/reported.json との差分で行う",
  "shops": {
   "ECOFIT24|名駅亀島店": {
    "chain": "ECOFIT24",

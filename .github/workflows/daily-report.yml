@@ -5,6 +5,10 @@ on:
   schedule:
     - cron: "47 22 * * *"   # 07:47 JST(GitHub側の都合で遅れることがある)
   workflow_dispatch:
+    inputs:
+      all:
+        description: "true: 今の一覧をすべて送り、起点にする"
+        default: "false"
 
 permissions:
   contents: write
@@ -25,7 +29,7 @@ jobs:
         env:
           LINE_CHANNEL_ACCESS_TOKEN: ${{ secrets.LINE_CHANNEL_ACCESS_TOKEN }}
           LINE_USER_ID: ${{ secrets.LINE_USER_ID }}
-        run: python daily_report.py
+        run: python daily_report.py ${{ github.event.inputs.all == 'true' && '--all' || '' }}
       - name: Commit reported state
         run: |
           git config user.name "gym-watch[bot]"

@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""ジムの開店・閉店・リニューアル情報を、1日1回まとめてLINEに送る。
+"""ジムの開店・閉店・リニューアル情報を、都道府県別にまとめてLINEに送る(1日1回)。
 
-前回報告した内容(state/reported.json)との差分だけを載せる。差分が無い日は「本日の新規情報はありません」。
---init は、今の内容を報告済みとして記録するだけ(送信しない)。
+通常: 前回報告した内容(state/reported.json)からの追加と、日付・季節の変更(変更前 → 変更後)だけを送る。
+--all : 今の一覧をすべて送り、それを起点として記録する(手動で一度だけ使う)。
+--preview : 送信も保存もせず、文面を表示する。
 """
 import datetime
 import json
@@ -14,6 +15,10 @@ from gym_watch import send_line
 
 JST = datetime.timezone(datetime.timedelta(hours=9))
 SNAP = "state/reported.json"
+PREFS = ("北海道 青森県 岩手県 宮城県 秋田県 山形県 福島県 茨城県 栃木県 群馬県 埼玉県 千葉県 東京都 神奈川県 新潟県 富山県 石川県 福井県 山梨県 長野県 "
+         "岐阜県 静岡県 愛知県 三重県 滋賀県 京都府 大阪府 兵庫県 奈良県 和歌山県 鳥取県 島根県 岡山県 広島県 山口県 徳島県 香川県 愛媛県 高知県 福岡県 佐賀県 長崎県 熊本県 大分県 宮崎県 鹿児島県 沖縄県").split()
+OTHER = "その他(都道府県未確認)"
+ORDER = {"新店": 0, "閉店": 1, "リニューアル": 2}
 
 
 def read(path, default):
@@ -23,86 +28,118 @@ def read(path, default):
         return json.load(f)
 
 
+def open_date(text, today):
+    """表示の日付を date にする。日まで分からないもの(春・下旬など)は None。"""
+    m = re.match(r"(?:(\d{4})/)?(\d{1,2})/(\d{1,2})", text)
+    if not m:
+        return None
+    month, day = int(m.group(2)), int(m.group(3))
+    year = int(m.group(1)) if m.group(1) else today.year
+    d = datetime.date(year, month, day)
+    if not m.group(1) and (today - d).days > 180:
+        d = d.replace(year=year + 1)
+    return d
+
+
+def collect():
+    """(区分キー, id, 項目) の一覧。項目は chain,name,pref,open,kind,url,hyrox。"""
+    for k, v in read("state/claude_fiteasy.json", {}).get("shops", {}).items():
+        yield "fiteasy", k, {**v, "chain": "FIT-EASY", "kind": "開店", "url": f"https://shops.fiteasy.jp/{k}"}
+    for group, path in (("openings", "state/claude_openings.json"), ("fit24", "state/fit24_openings.json")):
+        for k, v in read(path, {}).get("shops", {}).items():
+            yield group, k, {**v, "chain": v.get("chain", k.split("|")[0]), "kind": v.get("kind", "開店")}
+
+
+def grouped(entries):
+    """[(pref, label, text)] を都道府県順の本文ブロックにする。"""
+    by = {}
+    for pref, label, text in entries:
+        key = next((p for p in PREFS if str(pref).startswith(p)), OTHER)
+        by.setdefault(key, []).append((ORDER.get(label.split("・")[0], 9), text))
+    return [f"【{p}】\n" + "\n".join(t for _, t in sorted(by[p])) for p in PREFS + [OTHER] if p in by]
+
+
+def send(title, blocks, notes):
+    chunks, cur = [], title
+    for b in blocks + notes:
+        if len(cur) + len(b) + 2 > 4000:
+            chunks.append(cur)
+            cur = title + "(続き)"
+        cur += "\n\n" + b
+    chunks.append(cur)
+    if "--preview" in sys.argv:
+        print("\n=====\n".join(chunks))
+        return True
+    return all(send_line(c) for c in chunks)
+
+
 def main():
-    today = datetime.datetime.now(JST).strftime("%Y-%m-%d")
-    init = "--init" in sys.argv
-    snap = read(SNAP, {"openings": {}, "fiteasy": {}, "urls": [], "last_sent": ""})
-    if not init and snap.get("last_sent") == today:
+    today = datetime.datetime.now(JST).date()
+    full, preview = "--all" in sys.argv, "--preview" in sys.argv
+    snap = read(SNAP, {})
+    for g in ("openings", "fiteasy", "fit24"):
+        snap.setdefault(g, {})
+    snap.setdefault("urls", [])
+    if not (full or preview) and snap.get("last_sent") == today.isoformat():
         print("本日は報告済み")
         return 0
-    lines = []
 
-    fe = read("state/claude_fiteasy.json", {}).get("shops", {})
-    for k, v in fe.items():
-        url, old = f"https://shops.fiteasy.jp/{k}", snap["fiteasy"].get(k)
-        if old is None:
-            lines.append(f"■新店 FIT-EASY {v['name']}({v['pref']}) {v['open']}\n{url}")
-        elif old != v["open"]:
-            lines.append(f"■日程変更 FIT-EASY {v['name']}({v['pref']}) {old} → {v['open']}\n{url}")
-        snap["fiteasy"][k] = v["open"]
-
-    op = read("state/claude_openings.json", {})
-    for k, v in op.get("shops", {}).items():
-        old = snap["openings"].get(k)
-        snap["openings"][k] = v["open"]
-        if op.get("baseline") or old == v["open"]:
-            continue
-        kind = v.get("kind", "開店")
-        label = "新店" if kind == "開店" else kind
-        if old is not None:
-            label += "・日程変更"
-        tag = "[HYROX] " if v.get("hyrox") else ""
-        when = v["open"] if old is None else f"{old} → {v['open']}"
-        tail = f"\n{v['url']}" if v.get("url") else ""
-        lines.append(f"■{label} {tag}{v.get('chain', k.split('|')[0])} {v['name']}({v.get('pref', '')}) {when}{tail}")
-
-    # FiT24公式の新店・リニューアル予定(これから先のものだけ)
-    for k, v in read("state/fit24_openings.json", {}).get("shops", {}).items():
-        old = snap.setdefault("fit24", {}).get(k)
-        snap["fit24"][k] = v["open"]
-        d = re.match(r"(\d{4})/(\d+)/(\d+)", v["open"])
-        if old == v["open"] or (d and datetime.date(*map(int, d.groups())).isoformat() < today):
-            continue
+    entries = []
+    for group, k, v in collect():
+        old = snap[group].get(k)
+        snap[group][k] = v["open"]
+        d = open_date(v["open"], today)
+        past = d is not None and d < today
         label = "新店" if v["kind"] == "開店" else v["kind"]
-        if old is not None:
-            label += "・日程変更"
-        when = v["open"] if old is None else f"{old} → {v['open']}"
-        lines.append(f"■{label} FiT24 {v['name']}({v['pref']}) {when}\n{v['url']}")
+        tag = "[HYROX]" if v.get("hyrox") else ""
+        name = f"{tag}{v['chain']} {v['name']}"
+        if full:
+            # 起点の一覧: FIT-EASYとFiT24は公式の新店欄にある全件、その他はこれから先の予定だけ
+            if past and group == "openings":
+                continue
+            done = "(実施済)" if past else ""
+            entries.append((v.get("pref", ""), label, f"・{label} {name} {v['open']}{done}"))
+            continue
+        if old == v["open"] or (old is None and past and group != "fiteasy"):
+            continue
+        url = f"\n{v['url']}" if v.get("url") else ""
+        if old is None:
+            entries.append((v.get("pref", ""), label, f"・{label} {name} {v['open']}{url}"))
+        else:
+            entries.append((v.get("pref", ""), label, f"・{label}の日程変更 {name}\n 変更前: {old}\n 変更後: {v['open']}{url}"))
 
     health = read("state/fiteasy_health.json", {})
-    fit24_failing = bool(health.get("fit24_error"))
-    failing = health.get("fail_count", 0) > 0 and not str(health.get("last_error", "")).startswith("FiT24")
+    fe_failing = health.get("fail_count", 0) > 0 and not str(health.get("last_error", "")).startswith("FiT24")
     # 各チェーンの新規ページ検出(gym_watch.py)。FIT-EASYは一覧が取れている日は重複するので省く
     if os.path.exists("latest_report.md"):
         with open("latest_report.md") as f:
             for ln in f:
-                m = re.match(r"(■.+?)\s+(https?://\S+)\s*$", ln)
+                m = re.match(r"■(.+?)\s+(https?://\S+)\s*$", ln)
                 if not m or m.group(2) in snap["urls"]:
                     continue
                 snap["urls"].append(m.group(2))
-                if "FIT-EASY" in m.group(1) and not failing:
+                if full or ("FIT-EASY" in m.group(1) and not fe_failing):
                     continue
-                lines.append(f"{m.group(1)}\n{m.group(2)}")
+                pref = next((p for p in PREFS if p in m.group(1)), "")
+                entries.append((pref, "新店", f"・新店ページ {m.group(1)}\n{m.group(2)}"))
     snap["urls"] = snap["urls"][-2000:]
 
-    if not init:
-        chunks, cur = [], f"ジム情報 {today} の報告"
-        for ln in lines or ["本日の新規情報はありません"]:
-            if len(cur) + len(ln) > 4000:
-                chunks.append(cur)
-                cur = ""
-            cur += "\n\n" + ln
-        if failing:
-            cur += "\n\n※FIT-EASYの一覧は取得に失敗していて未確認です"
-        if fit24_failing:
-            cur += "\n\n※FiT24の一覧は取得に失敗していて未確認です"
-        for c in chunks + [cur]:
-            if not send_line(c.strip()):
-                return 1
-        snap["last_sent"] = today
-        print(f"{len(lines)}件を報告")
-    with open(SNAP, "w") as f:
-        json.dump(snap, f, ensure_ascii=False, indent=1)
+    notes = []
+    if fe_failing:
+        notes.append("※FIT-EASYの一覧は取得に失敗していて未確認です")
+    if health.get("fit24_error"):
+        notes.append("※FiT24の一覧は取得に失敗していて未確認です")
+    day = today.strftime("%-m/%-d")
+    title = f"ジム情報 現在の一覧 {day}({len(entries)}件)" if full else f"ジム情報 {day}の報告({len(entries)}件)"
+    blocks = grouped(entries) or ["本日の新規情報はありません"]
+    if not send(title, blocks, notes):
+        return 1
+    print(f"{len(entries)}件")
+    if not preview:
+        if not full:
+            snap["last_sent"] = today.isoformat()
+        with open(SNAP, "w") as f:
+            json.dump(snap, f, ensure_ascii=False, indent=1)
     return 0
 
 

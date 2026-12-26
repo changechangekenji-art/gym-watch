@@ -80,6 +80,9 @@ def fitplace(shops):
 
 def joyfit_stores(top):
     stores, pref = {}, ""
+    if "--dry-run" in sys.argv:
+        for h in re.findall(r"pref_cd\[\]=\d+[^>]*>[^<]*<", top):
+            print("PREFHEAD", h)
     for m in re.finditer(r'pref_cd\[\]=\d+">\s*([^<]+?[都道府県])\s*</a>|<li class="[^"]*"><a href="(https://joyfit\.jp/[a-z0-9_-]+/)">\s*([^<]+?)\s*</a>', top):
         if m.group(1):
             pref = m.group(1).strip()
@@ -111,6 +114,9 @@ def joyfit_posts(url):
                or re.search(DATE_RE.pattern + f"[^。]{{0,30}}(?:{words})", body)
                or DATE_RE.search(title))
         d = to_date(DATE_RE.search(hit.group(0)), posted) if hit else None
+        if "--dry-run" in sys.argv:
+            for c in re.findall(r".{0,40}(?:閉店|営業終了|閉館).{0,40}", body)[:6]:
+                print("CTX", url.split("/")[3], c)
         if d and d < TODAY:
             continue
         out.append(("閉店" if closing else "開店", d, title, p["link"]))

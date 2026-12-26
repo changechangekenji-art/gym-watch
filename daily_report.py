@@ -51,12 +51,23 @@ def collect():
 
 
 def grouped(entries):
-    """[(pref, label, text)] を都道府県順の本文ブロックにする。"""
-    by = {}
-    for pref, label, text in entries:
-        key = next((p for p in PREFS if str(pref).startswith(p)), OTHER)
-        by.setdefault(key, []).append((ORDER.get(label.split("・")[0], 9), text))
-    return [f"【{p}】\n" + "\n".join(t for _, t in sorted(by[p])) for p in PREFS + [OTHER] if p in by]
+    """[(pref, label, text)] を 新店 → 閉店 → リニューアル に分け、それぞれ都道府県順の本文ブロックにする。"""
+    blocks = []
+    for section in ORDER:
+        by = {}
+        for pref, label, text in entries:
+            if label.split("・")[0] == section:
+                key = next((p for p in PREFS if str(pref).startswith(p)), OTHER)
+                by.setdefault(key, []).append(text)
+        if not by:
+            continue
+        head = f"━━ {section} {sum(map(len, by.values()))}件 ━━"
+        for p in PREFS + [OTHER]:
+            if p in by:
+                body = f"【{p}】\n" + "\n".join(by[p])
+                blocks.append(f"{head}\n\n{body}" if head else body)
+                head = ""
+    return blocks
 
 
 def send(title, blocks, notes):

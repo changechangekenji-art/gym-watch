@@ -45,9 +45,16 @@ def parse(items):
 def fetch_items(page, url):
     page.goto(url, wait_until="networkidle", timeout=60000)
     page.wait_for_timeout(2000)
-    items = page.evaluate("""() => [...document.querySelectorAll('a[href*="shop"]')].map(a => {
-        let el = a; for (let i = 0; i < 4 && el.parentElement && el.innerText.length < 20; i++) el = el.parentElement;
-        return {href: a.href, text: el.innerText};})""")
+    # 1店舗だけを含む一番大きい祖先要素を、その店の「カード」とみなす(隣の店の文字が混ざらないように)
+    items = page.evaluate("""() => {
+        const num = a => (a.getAttribute('href').match(/shop(\\d+)/) || [])[1];
+        const ids = el => new Set([...el.querySelectorAll('a[href*="shop"]')].map(num).filter(Boolean));
+        return [...document.querySelectorAll('a[href*="shop"]')].filter(num).map(a => {
+            let el = a;
+            while (el.parentElement && el.parentElement !== document.body && ids(el.parentElement).size === 1) el = el.parentElement;
+            return {href: a.href, text: el.innerText, html: el.outerHTML.slice(0, 600)};
+        });
+    }""")
     return items, page.content()
 
 
@@ -63,6 +70,14 @@ def save_debug(page, html, tag):
         pass
 
 
+def save_debug_text(html, tag):
+    os.makedirs(DEBUG, exist_ok=True)
+    with open(f"{DEBUG}/last.html", "w") as f:
+        f.write(html[:400000])
+    with open(f"{DEBUG}/last.txt", "w") as f:
+        f.write(tag)
+
+
 def main():
     from playwright.sync_api import sync_playwright
     shops, errors, html = {}, [], ""
@@ -75,6 +90,9 @@ def main():
                 try:
                     items, html = fetch_items(page, url)
                     shops = parse(items)
+                    if os.environ.get("DRY_RUN") == "true":
+                        for it in items[:4]:
+                            print("CARD " + json.dumps(it, ensure_ascii=False))
                     if shops:
                         break
                     errors.append(f"{url} 解析0件(リンク{len(items)}個)")
@@ -99,6 +117,17 @@ def main():
         return 1
     state = json.load(open(STATE))
     old = state.get("shops", {})
+    # 安全装置: 同じ店名が3件以上、または既知店舗の日程変更が5件超なら解析の誤りとみなし、送らず保存もしない
+    names = [v["name"] for v in shops.values()]
+    changed = [k for k, v in shops.items() if k in old and old[k].get("open") != v["open"]]
+    suspicious = any(names.count(n) >= 3 for n in set(names)) or len(changed) > 5
+    if suspicious and os.environ.get("DRY_RUN") != "true":
+        save_debug_text(html, f"suspicious: changed={len(changed)}")
+        health = json.load(open(HEALTH)) if os.path.exists(HEALTH) else {}
+        health.update({"fail_count": health.get("fail_count", 0) + 1, "last_error": "解析結果が不自然なため破棄", "last_fail": today})
+        json.dump(health, open(HEALTH, "w"), ensure_ascii=False, indent=1)
+        print("解析結果が不自然なため破棄")
+        return 1
     lines = []
     for k, v in shops.items():
         url = f"https://shops.fiteasy.jp/{k}"

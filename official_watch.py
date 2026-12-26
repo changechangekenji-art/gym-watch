@@ -2,20 +2,18 @@
 """FIT PLACE24 と JOYFIT の公式サイトから、新店・閉店の予定を state/fit24_openings.json(公式の一覧)に取り込む。
 
 - FIT PLACE24: トップの「NEW」店舗を開き、都道府県とグランドオープン日を読む。
-- JOYFIT: 店舗一覧の全店舗のお知らせ配信(RSS)から閉店・開店の告知を拾う。一覧に増えた店舗は新店とする。1日1回だけ。
+- JOYFIT: サイトの記事一覧(sitemap)から閉店・開店の告知を拾う。一覧に増えた店舗は新店とする。1日1回だけ。
 失敗は state/official_health.json に記録する。--dry-run は保存せず表示する。
 """
 import datetime
-import email.utils
 import html
 import json
 import os
 import re
 import sys
 import time
+import urllib.parse
 import urllib.request
-import xml.etree.ElementTree as ET
-from concurrent.futures import ThreadPoolExecutor
 
 OUT = "state/fit24_openings.json"
 SLUGS = "state/joyfit_stores.json"
@@ -89,36 +87,40 @@ def joyfit_stores(top):
     return stores
 
 
-def joyfit_posts(item):
-    url, info = item
-    try:
-        root = ET.fromstring(fetch(url + "feed/").encode("utf-8"))
-    except Exception as e:
-        if "--dry-run" in sys.argv:
-            print("FEEDERR", url, type(e).__name__, str(e)[:100])
-        return url, None
-    out = []
-    for it in root.iter("item"):
-        title = (it.findtext("title") or "").strip()
-        closing = re.search(r"閉店|閉館|営業終了", title)
-        opening = re.search(r"グランドオープン|NEW\s*OPEN|新規オープン", title, re.I)
-        if not (closing or opening) or re.search(r"リニューアル|周年", title):
-            continue
-        posted = email.utils.parsedate_to_datetime(it.findtext("pubDate")).date()
-        if (TODAY - posted).days > 180:
-            continue
-        body = " ".join(c.text or "" for c in it if c.tag.endswith(("description", "encoded")))
-        body = re.sub(r"<[^>]+>|\s+", " ", html.unescape(body))
-        # 題名の日付を優先し、無ければ本文の「閉店/オープン」の近くにある日付を使う
-        m = DATE_RE.search(title) if re.search(r"\d\s*[月/]\s*\d", title) else None
+def joyfit_posts():
+    """サイト全体の記事一覧(WordPressのsitemap)から、直近180日の閉店・開店の告知を返す。"""
+    index = fetch("https://joyfit.jp/wp-sitemap.xml")
+    urls = []
+    for sm in re.findall(r"<loc>([^<]*wp-sitemap-posts-post-\d+\.xml)</loc>", index):
+        urls += re.findall(r"<loc>([^<]+)</loc>", fetch(sm))
+    if not urls:
+        raise RuntimeError("記事一覧が0件")
+    out, checked = [], 0
+    for url in urls:
+        m = re.match(r"(https://joyfit\.jp/[a-z0-9_-]+/)(20\d\d)/(\d\d)/(\d\d)/(.+)", url)
         if not m:
-            near = re.search(r"(?:閉店日|閉館日|営業終了日|オープン日)[^0-9]{0,10}" + DATE_RE.pattern, body)
-            m = DATE_RE.search(near.group(0)) if near else DATE_RE.search(body)
-        d = to_date(m, posted) if m else None
+            continue
+        posted = datetime.date(int(m.group(2)), int(m.group(3)), int(m.group(4)))
+        title = urllib.parse.unquote(m.group(5))
+        closing = re.search(r"閉店|閉館|営業終了", title)
+        opening = re.search(r"グランドオープン|new-?open|新規オープン", title, re.I)
+        if (TODAY - posted).days > 180 or not (closing or opening) or re.search(r"リニューアル|周年", title):
+            continue
+        checked += 1
+        page = fetch(url)
+        h = re.search(r"<title[^>]*>(.*?)</title>", page, re.S)
+        full = html.unescape(h.group(1)).split("|")[0].split("｜")[0].strip() if h else title
+        body = re.sub(r"<script.*?</script>|<style.*?</style>", " ", page, flags=re.S)
+        body = re.sub(r"<[^>]+>|\s+", " ", html.unescape(body))
+        near = re.search(r"(?:閉店日|閉館日|営業終了日|オープン日|閉店|営業終了)[^0-9]{0,15}" + DATE_RE.pattern, body)
+        before = re.search(DATE_RE.pattern + r"[^。]{0,30}(?:閉店|閉館|営業終了|オープン)", body)
+        hit = before or near
+        d = to_date(DATE_RE.search(hit.group(0)), posted) if hit else None
         if d and d < TODAY:
             continue
-        out.append(("閉店" if closing else "開店", d, title, it.findtext("link")))
-    return url, out
+        out.append((m.group(1), "閉店" if closing else "開店", d, full, url))
+    print(f"JOYFIT 記事{len(urls)}件 / 告知候補{checked}件")
+    return out
 
 
 def joyfit():
@@ -127,24 +129,20 @@ def joyfit():
         raise RuntimeError(f"店舗一覧が{len(stores)}件しか読めない")
     known = read(SLUGS, None)
     found = {}
-    with ThreadPoolExecutor(4) as ex:
-        results = list(ex.map(joyfit_posts, stores.items()))
-    failed = sum(1 for _, r in results if r is None)
-    if failed > len(stores) // 3:
-        raise RuntimeError(f"お知らせ取得に{failed}件失敗")
-    for url, posts in results:
-        s = stores[url]
-        for kind, d, title, link in posts or []:
-            key = f"JOYFIT|{s['name']}" + ("" if kind == "開店" else "|閉店")
-            when = f"{d.year}/{d.month}/{d.day}" if d else "日付未確認"
-            found.setdefault(key, {"chain": "JOYFIT", "name": s["name"], "pref": s["pref"], "kind": kind,
-                                   "open": f"{when} {'OPEN' if kind == '開店' else '閉店'}", "url": link})
+    for url, kind, d, title, link in joyfit_posts():
+        s = stores.get(url)
+        if not s:  # 閉店済みなどで一覧から消えた店は、記事の題名を店名にする
+            s = {"name": title[:40], "pref": ""}
+        key = f"JOYFIT|{s['name']}" + ("" if kind == "開店" else "|閉店")
+        when = f"{d.year}/{d.month}/{d.day}" if d else "日付未確認"
+        found[key] = {"chain": "JOYFIT", "name": s["name"], "pref": s["pref"], "kind": kind,
+                      "open": f"{when} {'OPEN' if kind == '開店' else '閉店'}", "url": link}
     if known is not None:
         for url in stores.keys() - set(known):
             s = stores[url]
             found.setdefault(f"JOYFIT|{s['name']}", {"chain": "JOYFIT", "name": s["name"], "pref": s["pref"],
                                                     "kind": "開店", "open": "新規掲載", "url": url})
-    print(f"JOYFIT 店舗{len(stores)}件(取得失敗{failed}件) / 告知{len(found)}件")
+    print(f"JOYFIT 店舗{len(stores)}件 / 予定{len(found)}件")
     return found, sorted(set(stores) | set(known or []))
 
 

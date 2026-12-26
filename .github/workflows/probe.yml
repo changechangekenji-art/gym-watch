@@ -29,8 +29,8 @@ jobs:
                   print("PAGE", u)
                   try:
                       pg = br.new_page(locale="ja-JP")
-                      r = pg.goto(u, wait_until="load", timeout=60000)
-                      pg.wait_for_timeout(5000)
+                      r = pg.goto(u, wait_until="domcontentloaded", timeout=60000)
+                      pg.wait_for_timeout(8000)
                       print("STATUS", r.status)
                       lines = [l.strip() for l in pg.inner_text("body").splitlines() if l.strip()]
                       for l in lines[:220]: print("TEXT", l[:120])

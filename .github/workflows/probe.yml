@@ -1,0 +1,44 @@
+name: probe
+# 調査用(手動のみ): ページの文字とリンクをログに出す
+on:
+  workflow_dispatch:
+    inputs:
+      urls:
+        description: "空白区切りのURL"
+        required: true
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install playwright && playwright install --with-deps chromium
+      - env:
+          URLS: ${{ github.event.inputs.urls }}
+        run: |
+          cat > p.py <<'P'
+          import os, json, re
+          from playwright.sync_api import sync_playwright
+          with sync_playwright() as p:
+              br = p.chromium.launch()
+              for u in os.environ["URLS"].split():
+                  print("PAGE", u)
+                  try:
+                      pg = br.new_page(locale="ja-JP")
+                      r = pg.goto(u, wait_until="load", timeout=60000)
+                      pg.wait_for_timeout(5000)
+                      print("STATUS", r.status)
+                      lines = [l.strip() for l in pg.inner_text("body").splitlines() if l.strip()]
+                      for l in lines[:220]: print("TEXT", l[:120])
+                      seen = set()
+                      for a in pg.eval_on_selector_all("a[href]", "e=>e.map(a=>[a.href,a.innerText.trim().replace(/\\s+/g,' ').slice(0,100)])"):
+                          if a[0] not in seen and re.search(r"(?i)new|open|news|オープン|閉店|閉館|新店|close", a[0] + a[1]):
+                              seen.add(a[0]); print("LINK", json.dumps(a, ensure_ascii=False))
+                  except Exception as e:
+                      print("ERR", str(e)[:200])
+          P
+          python p.py

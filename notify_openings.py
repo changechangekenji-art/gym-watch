@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""state/claude_openings.json の直近コミットでの差分を、LINEに通知する。
+"""state/claude_openings.json の直近コミットでの差分(開店・閉店・リニューアル)を、LINEに通知する。
+
+shopsの値の "kind" は 開店/閉店/リニューアル(無ければ開店)、"hyrox": true でHYROX表記。閉店等のキーは「チェーン名|店名|閉店」。
 
 Claudeの定期タスク(24時間ジム競合チェック)が、FIT-EASY以外のチェーンの
 「オープン予定店舗(オープン日つき)」を state/claude_openings.json に保存してpushすると、
@@ -36,16 +38,29 @@ def main():
     b, a = before.get("shops", {}), after.get("shops", {})
     lines = []
     for k, v in a.items():
+        kind = v.get("kind", "開店")
         tail = f"\n{v['url']}" if v.get("url") else ""
-        head = f"{v.get('chain', k.split('|')[0])} {v['name']}({v.get('pref', '')})"
+        tag = "[HYROX] " if v.get("hyrox") else ""
+        head = f"{tag}{v.get('chain', k.split('|')[0])} {v['name']}({v.get('pref', '')})"
+        label = {"開店": "新店", "閉店": "閉店", "リニューアル": "リニューアル"}.get(kind, kind)
         if k not in b:
-            lines.append(f"■新店 {head} {v['open']}{tail}")
+            lines.append(f"■{label} {head} {v['open']}{tail}")
         elif b[k].get("open") != v.get("open"):
-            lines.append(f"■日程変更 {head} {b[k].get('open')} → {v['open']}{tail}")
+            lines.append(f"■{label}・日程変更 {head} {b[k].get('open')} → {v['open']}{tail}")
     if not lines:
         print("通知する差分なし")
         return 0
-    send_line("24時間ジムの新店・日程変更\n\n" + "\n\n".join(lines))
+    # LINEは1通5000字まで。余裕を見て4000字ごとに分割して送る
+    chunks, cur = [], ""
+    for ln in lines:
+        if cur and len(cur) + len(ln) + 2 > 4000:
+            chunks.append(cur)
+            cur = ""
+        cur += ("\n\n" if cur else "") + ln
+    chunks.append(cur)
+    for i, c in enumerate(chunks):
+        title = "ジムの開店・閉店・リニューアル予定" + (f" ({i + 1}/{len(chunks)})" if len(chunks) > 1 else "")
+        send_line(title + "\n\n" + c)
     print(f"{len(lines)}件をLINEに送信")
     return 0
 

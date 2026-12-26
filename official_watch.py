@@ -80,15 +80,24 @@ def fitplace(shops):
 
 def joyfit_stores(top):
     stores, pref = {}, ""
-    if "--dry-run" in sys.argv:
-        for h in re.findall(r"pref_cd\[\]=\d+[^>]*>[^<]*<", top):
-            print("PREFHEAD", h)
-    for m in re.finditer(r'pref_cd\[\]=\d+">\s*([^<]+?[都道府県])\s*</a>|<li class="[^"]*"><a href="(https://joyfit\.jp/[a-z0-9_-]+/)">\s*([^<]+?)\s*</a>', top):
+    for m in re.finditer(r'pref_cd\[\]=[^>]*>\s*([^<]+?[都道府県])\s*</a>|<li class="[^"]*"><a href="(https://joyfit\.jp/[a-z0-9_-]+/)">\s*([^<]+?)\s*</a>', top):
         if m.group(1):
             pref = m.group(1).strip()
         else:
             stores[m.group(2)] = {"name": html.unescape(m.group(3)).strip(), "pref": pref}
     return stores
+
+
+def find_date(body, words):
+    """閉店・開店の日付を、確かな書き方から順に探す。"""
+    for pattern in (DATE_RE.pattern + r"[^。]{0,20}をも(?:ちまして|って)",   # 「2月18日(木)をもちまして」
+                    r"(?:閉店日|閉館日|営業終了日|オープン日)[】\s:：]{0,5}" + DATE_RE.pattern,
+                    f"(?:{words})[^0-9。]{{0,15}}" + DATE_RE.pattern,
+                    DATE_RE.pattern + f"[^。]{{0,20}}(?:{words})(?!のお知らせ)"):
+        m = re.search(pattern, body)
+        if m:
+            return m
+    return None
 
 
 def joyfit_posts(url):
@@ -105,18 +114,13 @@ def joyfit_posts(url):
         title = html.unescape(p["title"]["rendered"]).strip()
         closing = re.search(r"閉店|閉館|営業終了", title)
         opening = re.search(r"グランドオープン|NEW\s*OPEN|新規オープン", title, re.I)
-        if not (closing or opening) or re.search(r"リニューアル|周年|年末年始", title):
+        if not (closing or opening) or re.search(r"リニューアル|周年|年末年始|閉館時間|営業時間|時間変更", title):
             continue
         posted = datetime.date.fromisoformat(p["date"][:10])
         body = re.sub(r"<[^>]+>|\s+", " ", html.unescape(p["content"]["rendered"]))
         words = "閉店日|閉館日|営業終了日|閉店|営業終了" if closing else "グランドオープン|オープン日"
-        hit = (re.search(f"(?:{words})[^0-9]{{0,15}}" + DATE_RE.pattern, body)
-               or re.search(DATE_RE.pattern + f"[^。]{{0,30}}(?:{words})", body)
-               or DATE_RE.search(title))
+        hit = find_date(body, words) or DATE_RE.search(title)
         d = to_date(DATE_RE.search(hit.group(0)), posted) if hit else None
-        if "--dry-run" in sys.argv:
-            for c in re.findall(r".{0,40}(?:閉店|営業終了|閉館).{0,40}", body)[:6]:
-                print("CTX", url.split("/")[3], c)
         if d and d < TODAY:
             continue
         out.append(("閉店" if closing else "開店", d, title, p["link"]))

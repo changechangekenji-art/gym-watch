@@ -93,7 +93,9 @@ def joyfit_posts(item):
     url, info = item
     try:
         root = ET.fromstring(fetch(url + "feed/").encode("utf-8"))
-    except Exception:
+    except Exception as e:
+        if "--dry-run" in sys.argv:
+            print("FEEDERR", url, type(e).__name__, str(e)[:100])
         return url, None
     out = []
     for it in root.iter("item"):

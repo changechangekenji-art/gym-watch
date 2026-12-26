@@ -1,10 +1,7 @@
 name: notify-fiteasy
 
-# Claudeの定期タスクが state/claude_fiteasy.json をpushしたら、差分をLINEに通知する
 on:
-  push:
-    paths:
-      - "state/claude_fiteasy.json"
+  workflow_dispatch:   # LINE報告は daily-report.yml の1日1回にまとめたため、自動では動かさない
 
 permissions:
   contents: read

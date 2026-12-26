@@ -1,11 +1,8 @@
 #!/usr/bin/env python3
-"""FIT-EASYの新店一覧を、本物のブラウザ(Playwright/Chromium)で取得して state/claude_fiteasy.json を更新し、差分をLINEに送る。
+"""FIT-EASYの新店一覧を、本物のブラウザ(Playwright/Chromium)で取得して state/claude_fiteasy.json を更新する。
 
-PCが起動していなくても、GitHub Actions(fiteasy-watch.yml)が1日数回実行する。
-- 取得は a)一覧ページ b)トップページ の順に、各3回までリトライする。
-- 取れない/解析できないときは、取得したHTMLとスクリーンショットを debug/fiteasy/ に保存する
-  (Claudeの定期タスクがそれを読んでこのパーサーを自己修復する)。
-- 連続失敗の回数は state/fiteasy_health.json に記録し、3回目と、その後8回ごとにLINEで知らせる。
+GitHub Actions(fiteasy-watch.yml)が1日数回実行する。LINEへの報告は daily_report.py が1日1回行う。
+取れない/解析できないときは debug/fiteasy/ にHTMLを保存し、state/fiteasy_health.json に記録する。
 """
 import datetime
 import json
@@ -14,7 +11,6 @@ import re
 import sys
 import time
 
-from gym_watch import send_line
 
 STATE = "state/claude_fiteasy.json"
 HEALTH = "state/fiteasy_health.json"
@@ -110,9 +106,6 @@ def main():
         health["last_error"] = " | ".join(errors)[-600:]
         health["last_fail"] = today
         json.dump(health, open(HEALTH, "w"), ensure_ascii=False, indent=1)
-        fc = health["fail_count"]
-        if fc == 3 or (fc > 3 and (fc - 3) % 8 == 0):
-            send_line(f"FIT-EASYの一覧を{fc}回連続で取得できていません。自動修復を試みます。\n{health['last_error'][:300]}")
         print("取得失敗:", errors)
         return 1
     state = json.load(open(STATE))
@@ -146,8 +139,6 @@ def main():
     json.dump(state, open(STATE, "w"), ensure_ascii=False, indent=1)
     health.update({"fail_count": 0, "last_ok": today, "last_error": "", "count": len(shops)})
     json.dump(health, open(HEALTH, "w"), ensure_ascii=False, indent=1)
-    if lines:
-        send_line("FIT-EASYの新店情報\n\n" + "\n\n".join(lines))
     print(f"取得{len(shops)}件 / 差分{len(lines)}件")
     return 0
 

@@ -310,12 +310,7 @@ def main():
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
             f.write(text)
 
-    if report:
-        try:
-            send_line(f"新規ジム候補 ({now})\n\n" + "\n\n".join(report))
-        except Exception as e:
-            print(f"LINE送信失敗: {e}")
-            return 1
+    # LINEへの報告は daily_report.py が1日1回まとめて行う
     return 1 if len(errors) >= len(CHAINS) else 0
 
 

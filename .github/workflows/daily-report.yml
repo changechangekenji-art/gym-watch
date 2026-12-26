@@ -1,0 +1,37 @@
+name: daily-report
+
+# ジムの開店・閉店情報のLINE報告は、この1日1回だけ
+on:
+  schedule:
+    - cron: "47 22 * * *"   # 07:47 JST(GitHub側の都合で遅れることがある)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-report
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Send daily report
+        env:
+          LINE_CHANNEL_ACCESS_TOKEN: ${{ secrets.LINE_CHANNEL_ACCESS_TOKEN }}
+          LINE_USER_ID: ${{ secrets.LINE_USER_ID }}
+        run: python daily_report.py
+      - name: Commit reported state
+        run: |
+          git config user.name "gym-watch[bot]"
+          git config user.email "gym-watch@users.noreply.github.com"
+          git add state/reported.json
+          if git diff --cached --quiet; then echo "変更なし"; else
+            git commit -m "chore: update reported state"
+            git pull --rebase origin main && git push
+          fi

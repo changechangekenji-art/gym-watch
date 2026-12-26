@@ -1,10 +1,7 @@
 name: notify-openings
 
-# Claudeの定期タスクが state/claude_openings.json をpushしたら、新店・日程変更をLINEに通知する
 on:
-  push:
-    paths:
-      - "state/claude_openings.json"
+  workflow_dispatch:   # LINE報告は daily-report.yml の1日1回にまとめたため、自動では動かさない
 
 permissions:
   contents: read

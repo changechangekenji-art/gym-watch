@@ -1,0 +1,15 @@
+name: probe2
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          for u in https://joyfit.jp/robots.txt https://joyfit.jp/sitemap.xml https://joyfit.jp/wp-sitemap.xml https://joyfit.jp/feed/ "https://joyfit.jp/wp-json/wp/v2/sites" ; do
+            echo "PAGE $u $(curl -s -o b -w '%{http_code}' -m 30 "$u")"; head -c 1500 b; echo
+          done
+          curl -s -m 30 https://joyfit.jp/ > t; echo "SIZE $(wc -c < t)"; grep -oE '.{0,150}(new|NEW|オープン|OPEN|閉店).{0,100}' t | head -40

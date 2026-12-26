@@ -121,6 +121,9 @@ def joyfit_posts(url):
         words = "閉店日|閉館日|営業終了日|閉店|営業終了" if closing else "グランドオープン|オープン日"
         hit = find_date(body, words) or DATE_RE.search(title)
         d = to_date(DATE_RE.search(hit.group(0)), posted) if hit else None
+        if "--dry-run" in sys.argv and hit:
+            i = max(body.find(hit.group(0)) - 60, 0)
+            print("HIT", url.split("/")[3], body[i:i + 150])
         if d and d < TODAY:
             continue
         out.append(("閉店" if closing else "開店", d, title, p["link"]))
@@ -143,8 +146,10 @@ def joyfit():
         for kind, d, title, link in posts or []:
             key = f"JOYFIT|{s['name']}" + ("" if kind == "開店" else "|閉店")
             when = f"{d.year}/{d.month}/{d.day}" if d else "日付未確認"
-            found.setdefault(key, {"chain": "JOYFIT", "name": s["name"], "pref": s["pref"], "kind": kind,
-                                   "open": f"{when} {'OPEN' if kind == '開店' else '閉店'}", "url": link})
+            # 同じ店の告知が複数あるときは、日付が読めたものを優先する
+            if key not in found or (d and found[key]["open"].startswith("日付未確認")):
+                found[key] = {"chain": "JOYFIT", "name": s["name"], "pref": s["pref"], "kind": kind,
+                              "open": f"{when} {'OPEN' if kind == '開店' else '閉店'}", "url": link}
     print(f"JOYFIT 取得失敗{failed}件")
     if known is not None:
         for url in stores.keys() - set(known):

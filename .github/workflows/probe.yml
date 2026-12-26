@@ -33,7 +33,7 @@ jobs:
                       pg.wait_for_timeout(8000)
                       print("STATUS", r.status)
                       lines = [l.strip() for l in pg.inner_text("body").splitlines() if l.strip()]
-                      for l in lines[:220]: print("TEXT", l[:120])
+                      for l in lines[:900]: print("TEXT", l[:120])
                       seen = set()
                       for a in pg.eval_on_selector_all("a[href]", "e=>e.map(a=>[a.href,a.innerText.trim().replace(/\\s+/g,' ').slice(0,100)])"):
                           if a[0] not in seen and re.search(r"(?i)new|open|news|オープン|閉店|閉館|新店|close", a[0] + a[1]):

@@ -42,12 +42,15 @@ jobs:
           LINE_USER_ID: ${{ secrets.LINE_USER_ID }}
           DRY_RUN: ${{ github.event.inputs.dry_run }}
         run: python fiteasy_watch.py
+      - name: FIT PLACE24 / JOYFIT
+        continue-on-error: true
+        run: python official_watch.py ${{ github.event.inputs.dry_run == 'true' && '--dry-run' || '' }}
       - name: Commit state and debug
         if: github.event.inputs.dry_run != 'true'
         run: |
           git config user.name "fiteasy-watch[bot]"
           git config user.email "fiteasy-watch@users.noreply.github.com"
-          for f in state/claude_fiteasy.json state/fiteasy_health.json state/fit24_openings.json debug/fiteasy; do
+          for f in state/claude_fiteasy.json state/fiteasy_health.json state/fit24_openings.json state/joyfit_stores.json state/official_health.json debug/fiteasy; do
             if [ -e "$f" ]; then git add "$f"; fi
           done
           if git diff --cached --quiet; then echo "変更なし"; else

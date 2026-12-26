@@ -45,8 +45,11 @@ def collect():
     """(区分キー, id, 項目) の一覧。項目は chain,name,pref,open,kind,url,hyrox。"""
     for k, v in read("state/claude_fiteasy.json", {}).get("shops", {}).items():
         yield "fiteasy", k, {**v, "chain": "FIT-EASY", "kind": "開店", "url": f"https://shops.fiteasy.jp/{k}"}
+    official = read("state/fit24_openings.json", {}).get("shops", {})
     for group, path in (("openings", "state/claude_openings.json"), ("fit24", "state/fit24_openings.json")):
         for k, v in read(path, {}).get("shops", {}).items():
+            if group == "openings" and k in official:
+                continue
             yield group, k, {**v, "chain": v.get("chain", k.split("|")[0]), "kind": v.get("kind", "開店")}
 
 
@@ -140,6 +143,9 @@ def main():
         notes.append("※FIT-EASYの一覧は取得に失敗していて未確認です")
     if health.get("fit24_error"):
         notes.append("※FiT24の一覧は取得に失敗していて未確認です")
+    for name in read("state/official_health.json", {}):
+        if name != "joyfit_ok":
+            notes.append(f"※{name}の公式サイトは取得に失敗していて未確認です")
     day = today.strftime("%-m/%-d")
     title = f"ジム情報 現在の一覧 {day}({len(entries)}件)" if full else f"ジム情報 {day}の報告({len(entries)}件)"
     blocks = grouped(entries) or ["本日の新規情報はありません"]

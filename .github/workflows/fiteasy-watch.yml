@@ -1,0 +1,48 @@
+name: fiteasy-watch
+
+# PCが起動していなくても動く。ブラウザ(Playwright)でFIT-EASYの一覧を取得し、差分をLINEに送る。
+# 取れなかったときは1日に複数回リトライし、取得したHTMLを debug/fiteasy/ に残す(Claudeが自己修復に使う)
+on:
+  schedule:
+    - cron: "5 21 * * *"    # 06:05 JST
+    - cron: "5 0 * * *"     # 09:05 JST
+    - cron: "5 4 * * *"     # 13:05 JST
+    - cron: "5 9 * * *"     # 18:05 JST
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fiteasy-watch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Playwright
+        run: |
+          pip install playwright
+          playwright install --with-deps chromium
+      - name: Run
+        id: run
+        continue-on-error: true
+        env:
+          LINE_CHANNEL_ACCESS_TOKEN: ${{ secrets.LINE_CHANNEL_ACCESS_TOKEN }}
+          LINE_USER_ID: ${{ secrets.LINE_USER_ID }}
+        run: python fiteasy_watch.py
+      - name: Commit state and debug
+        run: |
+          git config user.name "fiteasy-watch[bot]"
+          git config user.email "fiteasy-watch@users.noreply.github.com"
+          git add state/claude_fiteasy.json state/fiteasy_health.json debug/fiteasy 2>/dev/null || true
+          if git diff --cached --quiet; then echo "変更なし"; else
+            git commit -m "chore: update fiteasy state"
+            git pull --rebase origin main && git push
+          fi

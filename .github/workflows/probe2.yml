@@ -9,7 +9,18 @@ jobs:
     timeout-minutes: 5
     steps:
       - run: |
-          for u in https://joyfit.jp/robots.txt https://joyfit.jp/sitemap.xml https://joyfit.jp/wp-sitemap.xml https://joyfit.jp/feed/ "https://joyfit.jp/wp-json/wp/v2/sites" ; do
-            echo "PAGE $u $(curl -s -o b -w '%{http_code}' -m 30 "$u")"; head -c 1500 b; echo
-          done
-          curl -s -m 30 https://joyfit.jp/ > t; echo "SIZE $(wc -c < t)"; grep -oE '.{0,150}(new|NEW|オープン|OPEN|閉店).{0,100}' t | head -40
+          cat > a.py <<'P'
+          import json, re, urllib.request, urllib.parse, html
+          for q in ["閉店", "グランドオープン", "新規オープン", "プレオープン"]:
+              u = "https://joyfit.jp/wp-json/wp/v2/posts?per_page=15&orderby=date&search=" + urllib.parse.quote(q)
+              try:
+                  d = json.load(urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0"}), timeout=60))
+              except Exception as e:
+                  print("ERR", q, e); continue
+              print("Q", q, len(d))
+              for p in d:
+                  body = re.sub(r"<[^>]+>|\s+", " ", html.unescape(p["content"]["rendered"]))
+                  dates = re.findall(r".{0,25}(?:20\d\d年)?\d{1,2}月\d{1,2}日.{0,25}", body)[:3]
+                  print("POST", p["date"][:10], p["link"].split("/")[3], html.unescape(p["title"]["rendered"]), "|", " / ".join(dates))
+          P
+          python3 a.py

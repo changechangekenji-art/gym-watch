@@ -56,7 +56,22 @@ def main():
         tail = f"\n{v['url']}" if v.get("url") else ""
         lines.append(f"■{label} {tag}{v.get('chain', k.split('|')[0])} {v['name']}({v.get('pref', '')}) {when}{tail}")
 
-    failing = read("state/fiteasy_health.json", {}).get("fail_count", 0) > 0
+    # FiT24公式の新店・リニューアル予定(これから先のものだけ)
+    for k, v in read("state/fit24_openings.json", {}).get("shops", {}).items():
+        old = snap.setdefault("fit24", {}).get(k)
+        snap["fit24"][k] = v["open"]
+        d = re.match(r"(\d{4})/(\d+)/(\d+)", v["open"])
+        if old == v["open"] or (d and datetime.date(*map(int, d.groups())).isoformat() < today):
+            continue
+        label = "新店" if v["kind"] == "開店" else v["kind"]
+        if old is not None:
+            label += "・日程変更"
+        when = v["open"] if old is None else f"{old} → {v['open']}"
+        lines.append(f"■{label} FiT24 {v['name']}({v['pref']}) {when}\n{v['url']}")
+
+    health = read("state/fiteasy_health.json", {})
+    fit24_failing = bool(health.get("fit24_error"))
+    failing = health.get("fail_count", 0) > 0 and not str(health.get("last_error", "")).startswith("FiT24")
     # 各チェーンの新規ページ検出(gym_watch.py)。FIT-EASYは一覧が取れている日は重複するので省く
     if os.path.exists("latest_report.md"):
         with open("latest_report.md") as f:
@@ -79,6 +94,8 @@ def main():
             cur += "\n\n" + ln
         if failing:
             cur += "\n\n※FIT-EASYの一覧は取得に失敗していて未確認です"
+        if fit24_failing:
+            cur += "\n\n※FiT24の一覧は取得に失敗していて未確認です"
         for c in chunks + [cur]:
             if not send_line(c.strip()):
                 return 1

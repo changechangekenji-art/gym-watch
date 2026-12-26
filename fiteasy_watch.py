@@ -74,7 +74,72 @@ def save_debug_text(html, tag):
         f.write(tag)
 
 
+FIT24_URL = "https://www.fit24.jp/top.html"
+FIT24_STATE = "state/fit24_openings.json"
+FIT24_RE = re.compile(r"(20\d\d(?:/\d{1,2}/\d{1,2}(?:\([^)]\))?|年[春夏秋冬]))\s*(RN)?オープン\s*\n\s*フィットネスジム\s*\n\s*(\S+?[都道府県])\s*\n\s*(\S+店)")
+
+
+def parse_fit24(text):
+    """公式トップの新店情報(日付/業態/都道府県/店名)を読む。"""
+    out = {}
+    for when, rn, pref, name in FIT24_RE.findall(text):
+        kind = "リニューアル" if rn else "開店"
+        key = f"FiT24|{name}" + ("|リニューアル" if rn else "")
+        out[key] = {"chain": "FiT24", "name": name, "pref": pref, "kind": kind,
+                    "open": f"{when} {'リニューアル' if rn else 'OPEN'}", "url": FIT24_URL}
+    return out
+
+
+def watch_fit24():
+    """成功ならNone、失敗なら理由を返す。"""
+    from playwright.sync_api import sync_playwright
+    error = ""
+    for n in range(3):
+        try:
+            with sync_playwright() as p:
+                br = p.chromium.launch()
+                page = br.new_page(locale="ja-JP")
+                page.goto(FIT24_URL, wait_until="networkidle", timeout=60000)
+                text, html = page.inner_text("body"), page.content()
+                br.close()
+            found = parse_fit24(text)
+            if not found:
+                save_debug_text(html, "FiT24: parse 0")
+                error = "解析0件"
+                continue
+            if os.environ.get("DRY_RUN") == "true":
+                print("FIT24 " + json.dumps(list(found.values()), ensure_ascii=False))
+            else:
+                state = json.load(open(FIT24_STATE)) if os.path.exists(FIT24_STATE) else {"shops": {}}
+                state["shops"].update(found)
+                json.dump(state, open(FIT24_STATE, "w"), ensure_ascii=False, indent=1)
+            print(f"FiT24 取得{len(found)}件")
+            return None
+        except Exception as e:
+            error = f"{type(e).__name__}: {str(e)[:150]}"
+            time.sleep(5 * (n + 1))
+    return error
+
+
 def main():
+    """FIT-EASYとFiT24の両方を確認する。片方の失敗で他方を止めない。"""
+    try:
+        code = watch_fiteasy()
+    except Exception as e:
+        print("FIT-EASY失敗:", e)
+        code = 1
+    error = watch_fit24()
+    if os.environ.get("DRY_RUN") != "true":
+        health = json.load(open(HEALTH)) if os.path.exists(HEALTH) else {"fail_count": 0}
+        health["fit24_error"] = error or ""
+        if error and not health.get("fail_count"):
+            health["fail_count"] = 1
+            health["last_error"] = "FiT24: " + error
+        json.dump(health, open(HEALTH, "w"), ensure_ascii=False, indent=1)
+    return 1 if (code or error) else 0
+
+
+def watch_fiteasy():
     from playwright.sync_api import sync_playwright
     shops, errors, html = {}, [], ""
     with sync_playwright() as p:

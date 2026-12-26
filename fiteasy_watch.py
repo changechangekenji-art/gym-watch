@@ -108,6 +108,12 @@ def main():
             lines.append(f"■FIT-EASY 日程変更 {v['name']}({v['pref']}) {old[k].get('open')} → {v['open']}\n{url}")
         old[k] = {**old.get(k, {}), **v}
     state["shops"] = old
+    if os.environ.get("DRY_RUN") == "true":
+        print("RESULT " + json.dumps(shops, ensure_ascii=False))
+        for ln in lines:
+            print("DIFF " + ln.replace("\n", " "))
+        print(f"取得{len(shops)}件 / 差分{len(lines)}件(dry run)")
+        return 0
     json.dump(state, open(STATE, "w"), ensure_ascii=False, indent=1)
     health.update({"fail_count": 0, "last_ok": today, "last_error": "", "count": len(shops)})
     json.dump(health, open(HEALTH, "w"), ensure_ascii=False, indent=1)

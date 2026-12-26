@@ -9,6 +9,10 @@ on:
     - cron: "5 4 * * *"     # 13:05 JST
     - cron: "5 9 * * *"     # 18:05 JST
   workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "true: LINE送信もコミットもせず、取得結果をログに出すだけ"
+        default: "false"
 
 permissions:
   contents: write
@@ -36,12 +40,16 @@ jobs:
         env:
           LINE_CHANNEL_ACCESS_TOKEN: ${{ secrets.LINE_CHANNEL_ACCESS_TOKEN }}
           LINE_USER_ID: ${{ secrets.LINE_USER_ID }}
+          DRY_RUN: ${{ github.event.inputs.dry_run }}
         run: python fiteasy_watch.py
       - name: Commit state and debug
+        if: github.event.inputs.dry_run != 'true'
         run: |
           git config user.name "fiteasy-watch[bot]"
           git config user.email "fiteasy-watch@users.noreply.github.com"
-          git add state/claude_fiteasy.json state/fiteasy_health.json debug/fiteasy 2>/dev/null || true
+          for f in state/claude_fiteasy.json state/fiteasy_health.json debug/fiteasy; do
+            if [ -e "$f" ]; then git add "$f"; fi
+          done
           if git diff --cached --quiet; then echo "変更なし"; else
             git commit -m "chore: update fiteasy state"
             git pull --rebase origin main && git push

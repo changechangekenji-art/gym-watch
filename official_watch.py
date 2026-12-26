@@ -189,6 +189,12 @@ def main():
     if not dry:
         write(OUT, data)
         write(HEALTH, health)
+        errors = {k: v for k, v in health.items() if k != "joyfit_ok"}
+        if errors:  # 定期タスクの自己修復は fiteasy_health.json を見るので、そこにも記録する
+            fe = read("state/fiteasy_health.json", {"fail_count": 0})
+            if not fe.get("fail_count"):
+                fe.update({"fail_count": 1, "last_error": f"FiT24以外の公式サイト(official_watch.py): {errors}"})
+                write("state/fiteasy_health.json", fe)
     return 0
 
 

@@ -48,7 +48,7 @@ def collect():
     official = read("state/fit24_openings.json", {}).get("shops", {})
     for group, path in (("openings", "state/claude_openings.json"), ("fit24", "state/fit24_openings.json")):
         for k, v in read(path, {}).get("shops", {}).items():
-            if group == "openings" and k in official:
+            if group == "openings" and k.replace("JOYFIT24|", "JOYFIT|") in official:
                 continue
             yield group, k, {**v, "chain": v.get("chain", k.split("|")[0]), "kind": v.get("kind", "開店")}
 

@@ -11,7 +11,7 @@
   "name": "名古屋栄生店",
   "rating": "5.0",
   "region": "中部",
-  "review_count": "51"
+  "review_count": "52"
  },
  "aichi/shichibancho": {
   "maps_url": "https://maps.app.goo.gl/QpJvq4XpsGpimGp58",
@@ -32,7 +32,7 @@
   "name": "福岡新宮プラザ店",
   "rating": "4.7",
   "region": "九州",
-  "review_count": "16"
+  "review_count": "17"
  },
  "fukuoka/tenjin": {
   "maps_url": "https://www.google.com/maps/search/?api=1&query=AUN%27S%20GYM%20%E7%A6%8F%E5%B2%A1%E5%A4%A9%E7%A5%9E%E5%BA%97",
@@ -151,7 +151,7 @@
   "name": "東京銀座店",
   "rating": "3.7",
   "region": "関東",
-  "review_count": "122"
+  "review_count": "123"
  },
  "wakayama/arida-minoshima": {
   "maps_url": "https://maps.app.goo.gl/h3t6J1sn5QA111tJ8",

@@ -15,6 +15,7 @@ import json
 import os
 import re
 import sys
+import urllib.error
 import urllib.request
 from urllib.parse import urljoin
 import xml.etree.ElementTree as ET
@@ -23,6 +24,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).parent
 STATE_FILE = ROOT / "state" / "seen.json"
+HEALTH_FILE = ROOT / "state" / "watch_health.json"  # 読めなかったチェーン(daily_report.py がLINEに書く)
+MAX_NOT_FOUND = 7  # 消えたページ(404)を何日続けて確認したら諦めるか
 UA = "Mozilla/5.0 (compatible; gym-watch/1.0; +https://github.com/changechangekenji-art/gym-watch)"
 JST = timezone(timedelta(hours=9))
 MAX_LISTED = 30  # これを超える新規は構造変更の疑いとして件数だけ通知
@@ -85,11 +88,6 @@ CHAINS = [
         "pages": ["https://urbanfit.jp/gym_info/"],
         "url_regex": r"https://urbanfit\.jp/store/([a-z0-9_-]+)/",
         "exclude": set(),
-    },
-    {
-        "name": "FiT24(トップ新店情報)", "mode": "top_news",
-        "pages": ["https://www.fit24.jp/", "https://www.fit24.jp/top.html"],
-        "keywords": r"オープン|OPEN|新店",
     },
     {
         "name": "FiT24", "mode": "links",
@@ -246,16 +244,20 @@ def main():
         print("送信OK" if ok else "送信できませんでした")
         return 0 if ok else 1
     state = json.loads(STATE_FILE.read_text()) if STATE_FILE.exists() else {}
-    report, errors, counts = [], [], []
+    health = json.loads(HEALTH_FILE.read_text()) if HEALTH_FILE.exists() else {}
+    not_found = health.get("not_found", {})
+    report, errors, counts, unread = [], [], [], []
     for chain in CHAINS:
         name = chain["name"]
         try:
             current = collect(chain)
         except Exception as e:  # 1チェーンの失敗で他を止めない
             errors.append(f"{name}: 取得失敗 ({e})")
+            unread.append(name)
             continue
         if not current and chain["mode"] not in ("top_news", "rss"):
             errors.append(f"{name}: 店舗URLが0件。URLパターンの見直しが必要です")
+            unread.append(name)
             continue
         if name not in state:
             state[name] = sorted(current)
@@ -268,9 +270,15 @@ def main():
                 try:
                     t = page_title(u)
                 except Exception as e:
+                    if isinstance(e, urllib.error.HTTPError) and e.code in (404, 410):
+                        not_found[u] = not_found.get(u, 0) + 1
+                        if not_found[u] >= MAX_NOT_FOUND:
+                            not_found.pop(u)  # 既読にして、以後は読みに行かない
+                            continue
                     errors.append(f"{name}: {u} のタイトル取得失敗 ({e})")
                     failed.add(u)  # 次回再試行
                     continue
+                not_found.pop(u, None)
                 if any(k in t for k in chain["title_keywords"]):
                     found.append((t, u))
             elif chain["mode"] in ("top_news", "rss"):
@@ -296,6 +304,10 @@ def main():
 
     STATE_FILE.parent.mkdir(exist_ok=True)
     STATE_FILE.write_text(json.dumps(state, ensure_ascii=False, indent=1) + "\n")
+
+    HEALTH_FILE.write_text(json.dumps({
+        "date": datetime.now(JST).date().isoformat(), "unread": unread, "not_found": not_found,
+    }, ensure_ascii=False, indent=1) + "\n")
 
     now = datetime.now(JST).strftime("%Y-%m-%d %H:%M JST")
     md = [f"## ジム新規出店チェック ({now})", ""]

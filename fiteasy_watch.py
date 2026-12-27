@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """FIT-EASYの新店一覧を、本物のブラウザ(Playwright/Chromium)で取得して state/claude_fiteasy.json を更新する。
 
-GitHub Actions(fiteasy-watch.yml)が1日数回実行する。LINEへの報告は daily_report.py が1日1回行う。
+GitHub Actions(fiteasy-watch.yml)が毎朝1回実行する(失敗した日だけもう1回)。LINEへの報告は daily_report.py が1日1回行う。
 取れない/解析できないときは debug/fiteasy/ にHTMLを保存し、state/fiteasy_health.json に記録する。
 """
 import datetime
@@ -20,6 +20,10 @@ PREFS = ("北海道 青森県 岩手県 宮城県 秋田県 山形県 福島県 
          "岐阜県 静岡県 愛知県 三重県 滋賀県 京都府 大阪府 兵庫県 奈良県 和歌山県 鳥取県 島根県 岡山県 広島県 山口県 徳島県 香川県 愛媛県 高知県 福岡県 佐賀県 長崎県 熊本県 大分県 宮崎県 鹿児島県 沖縄県").split()
 OPEN_RE = re.compile(r"((?:\d{1,2}/\d{1,2}|\d{1,2}月\d{1,2}日|今冬|今春|今夏|今秋|近日)\s*(?:\([^)]*\)|（[^）]*）)?\s*OPEN)", re.I)
 SHOP_RE = re.compile(r"shop(\d+)")
+
+
+def jst_today():
+    return (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=9)).strftime("%Y-%m-%d")
 
 
 def parse(items):
@@ -202,7 +206,7 @@ def watch_fiteasy():
         print(f"取得{len(shops)}件 / 差分{len(lines)}件(dry run)")
         return 0
     json.dump(state, open(STATE, "w"), ensure_ascii=False, indent=1)
-    health.update({"fail_count": 0, "last_ok": today, "last_error": "", "count": len(shops)})
+    health.update({"fail_count": 0, "last_ok": today, "last_ok_jst": jst_today(), "last_error": "", "count": len(shops)})
     json.dump(health, open(HEALTH, "w"), ensure_ascii=False, indent=1)
     print(f"取得{len(shops)}件 / 差分{len(lines)}件")
     return 0

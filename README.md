@@ -1,6 +1,6 @@
 # gym-watch
 
-24時間ジムの新規出店を公式サイトから検出し、LINEに通知します。GitHub Actionsで毎日 06:17 JST に実行します。
+24時間ジムの新規出店を公式サイトから検出し、LINEに通知します。GitHub Actionsで毎朝実行します。
 
 ## 監視対象
 エニタイムフィットネス / chocoZAP / ECOFIT24 / ワールドプラスジム / FIT PLACE24 / LifeFit / FIT-EASY / URBAN FIT24 / FiT24
@@ -31,7 +31,9 @@ LINE Notify は2025年3月で終了したため、Messaging API を使います(
 - **別件**: `aunsgym_*` と `aunsgym-watch.yml` はAUN'S GYMの口コミ監視。`send_line` を再利用している。本件とは別なので触らない。
 
 ## 運用メモ
-- 新店がない日はLINEが来ないのが正常。動作確認は Actions タブか `latest_report.md`。
+- LINEは1日1回(07:47 JST予定)`daily_report.py` がまとめて送る。新店がない日も届く。読めなかったチェーンは「※」で書く。
+- `fiteasy-watch.yml` は06:05の1回。失敗した日だけ07:05の予備実行(`needs_retry.py` が判定)。
+- 消えたお知らせ(404)は7日続いたら読むのをやめる(`state/watch_health.json`)。
 - Actionsが状態をコミットするため、pushが拒否されたら `git pull --rebase origin main` してから再push。
 - Secretsは `LINE_CHANNEL_ACCESS_TOKEN` と `LINE_USER_ID`(値はここに書かない)。
 - 重複通知に注意: 同じ新店を複数の定期タスクが報告すると、LINEが2通届く。

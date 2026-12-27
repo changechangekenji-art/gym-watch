@@ -146,6 +146,13 @@ def main():
     for name in read("state/official_health.json", {}):
         if name != "joyfit_ok":
             notes.append(f"※{name}の公式サイトは取得に失敗していて未確認です")
+    if not fe_failing and health.get("last_ok_jst") != today.isoformat():
+        notes.append("※FIT-EASY・FiT24・FIT PLACE24・JOYFITの今日の確認がまだ終わっていません")
+    watch = read("state/watch_health.json", {})
+    if watch.get("date") != today.isoformat():
+        notes.append("※各チェーンの店舗ページの今日の確認がまだ終わっていません")
+    elif watch.get("unread"):
+        notes.append("※読めなかったため未確認: " + "、".join(watch["unread"]))
     day = today.strftime("%-m/%-d")
     title = f"ジム情報 現在の一覧 {day}({len(entries)}件)" if full else f"ジム情報 {day}の報告({len(entries)}件)"
     blocks = grouped(entries) or ["本日の新規情報はありません"]

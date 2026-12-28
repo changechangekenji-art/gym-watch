@@ -1,6 +1,6 @@
-## ジム新規出店チェック (2026-12-28 06:41 JST)
+## ジム新規出店チェック (2026-12-29 06:47 JST)
 
-新規出店の候補はありませんでした。
+■LifeFit syakujiikoen https://lifefit.tech/store/syakujiikoen/
 
 ### チェーン別
 - エニタイムフィットネス: 現在3346件 / 新規0件
@@ -8,7 +8,7 @@
 - ECOFIT24: 現在29件 / 新規0件
 - ワールドプラスジム: 現在160件 / 新規0件
 - FIT PLACE24: 現在507件 / 新規0件
-- LifeFit: 現在584件 / 新規0件
+- LifeFit: 現在585件 / 新規1件
 - FIT-EASY(PR TIMES): 現在153件 / 新規0件
 - FiT24(PR TIMES): 現在23件 / 新規0件
 - URBAN FIT24: 現在19件 / 新規0件
